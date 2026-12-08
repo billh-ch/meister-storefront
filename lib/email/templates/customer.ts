@@ -1,5 +1,5 @@
 import { translate, type Locale } from '@/lib/i18n'
-import { emailTheme as c, sellerIdentity } from '../config'
+import { emailTheme as c, sellerIdentity, storefrontLink } from '../config'
 import { addressLines, button, escapeHtml, formatMoney, layout, linesHtml, paragraph, receiptDate, section } from '../html'
 import { heroImage, metaValue, orderNumber, orderTotals, type EmailOrder } from '../order'
 import { extractTracking } from '../tracking'
@@ -54,6 +54,18 @@ const greeting = (order: EmailOrder, locale: Locale) => {
   const name = order.billing?.first_name || order.shipping?.first_name
   return name ? translate(locale, 'Hi {name},', { name }) : translate(locale, 'Hello,')
 }
+/** Withdrawal-right information on a durable medium (CRD art. 8(7)), with links to the full policy and model form. */
+const returnsInfo = (locale: Locale) => {
+  const text = translate(locale, 'You can withdraw from this purchase within 14 days of receiving it, without giving a reason, by telling us at {email}. You pay the cost of sending items back; we refund you, including the original standard delivery charge, within 14 days. Made-to-measure and custom items are excluded. Every product has the 2-year legal guarantee of conformity.', { email: sellerIdentity().email })
+  const returnsUrl = `${storefrontLink('/returns', locale)}#withdrawal-form`
+  const termsUrl = storefrontLink('/terms', locale)
+  return {
+    html: section(translate(locale, 'Returns and your rights'), paragraph(text) +
+      `<p style="margin:0;"><a href="${escapeHtml(returnsUrl)}" style="color:${c.gold};">${escapeHtml(translate(locale, 'Returns policy and withdrawal form'))}</a> · <a href="${escapeHtml(termsUrl)}" style="color:${c.gold};">${escapeHtml(translate(locale, 'Terms of Sale'))}</a></p>`),
+    plain: [translate(locale, 'Returns and your rights'), text, `${translate(locale, 'Returns policy and withdrawal form')}: ${returnsUrl}`, translate(locale, 'Terms of Sale: {url}', { url: termsUrl })],
+  }
+}
+
 const contactLine = (locale: Locale) => {
   const s = sellerIdentity()
   return translate(locale, 'Questions about your order? Reply to this email or contact us at {email} or {phone}.', { email: s.email, phone: s.telephone })
@@ -70,12 +82,13 @@ export function buildOrderConfirmation(order: EmailOrder, locale: Locale): Built
   const body = paragraph(intro) +
     section(t('Your items'), `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>`) + totals.html +
     delivery.html + section(t('Payment'), paragraph(t('Paid online by card.')).replace('margin:0 0 12px', 'margin:0')) +
+    returnsInfo(locale).html +
     `<p style="margin:28px 0 0;text-align:center;font-size:16px;font-style:italic;color:${c.text};">${escapeHtml(t('Thank you for your purchase!'))}</p>` +
     `<p style="margin:16px 0 0;color:${c.muted};font-size:12px;">${escapeHtml(contactLine(locale))}</p>`
   const text = [
     heading, '', intro, '', t('Order {number}', { number }), '',
     ...orderTotals(order, locale).lines.map(l => `${l.quantity} x ${l.name}${l.options.length ? ` (${l.options.join(', ')})` : ''}`), '',
-    ...totals.plain, '', `${delivery.title}:`, ...(delivery.method ? [delivery.method] : []), ...delivery.where, '', contactLine(locale),
+    ...totals.plain, '', `${delivery.title}:`, ...(delivery.method ? [delivery.method] : []), ...delivery.where, '', ...returnsInfo(locale).plain, '', contactLine(locale),
   ].join('\n')
   return { subject: t('Order {number} confirmed — Meister & Meister Dive', { number }), html: layout({ locale, preheader: t('Thank you for your order.'), heading, subtitle: t('Order {number}', { number }), date: receiptDate(order.date_created_gmt || order.date_created), hero: heroImage(order), body }), text }
 }

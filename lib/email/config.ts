@@ -1,4 +1,5 @@
-import { BUSINESS_CONTACT } from '@/lib/business-contact'
+import { BUSINESS_CONTACT, LEGAL_ENTITY } from '@/lib/business-contact'
+import { localePath, type Locale } from '@/lib/i18n'
 import { getBaseUrl } from '@/lib/url'
 
 /** Sender must belong to a domain verified in Resend (orders.meister.gr). */
@@ -10,15 +11,18 @@ export const orderAlertRecipient = () => process.env.ORDER_ALERT_EMAIL || BUSINE
 /** Where email images are hosted (the storefront's public/ folder). Overridable for local previews. */
 export const emailAssetBase = () => (process.env.EMAIL_ASSET_BASE_URL || getBaseUrl()).replace(/\/$/, '')
 
-/** Seller identity shown in every customer email footer. VAT number only when configured. */
+/** Absolute storefront link for emails, in the reader's language (e.g. the Returns page). */
+export const storefrontLink = (path: string, locale: Locale = 'en') => `${getBaseUrl().replace(/\/$/, '')}${localePath(path, locale)}`
+
+/** Seller identity shown in every customer email footer (env vars override the registered details). */
 export function sellerIdentity() {
   return {
-    legalName: process.env.BUSINESS_LEGAL_NAME || 'Meister & Meister Dive',
-    vatNumber: process.env.BUSINESS_VAT_NUMBER || '',
+    legalName: process.env.BUSINESS_LEGAL_NAME || LEGAL_ENTITY.name,
+    vatNumber: process.env.BUSINESS_VAT_NUMBER || LEGAL_ENTITY.vatNumber,
     address: `${BUSINESS_CONTACT.streetAddress}, ${BUSINESS_CONTACT.postalCode} ${BUSINESS_CONTACT.addressLocality}, ${BUSINESS_CONTACT.addressCountry}`,
     email: BUSINESS_CONTACT.email,
     telephone: BUSINESS_CONTACT.displayTelephone,
-    privacyUrl: BUSINESS_CONTACT.privacySource,
+    privacyUrl: storefrontLink('/privacy'),
   }
 }
 

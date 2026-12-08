@@ -8,7 +8,7 @@ const { translate } = await import('../lib/i18n/index.ts')
 const { informationPages } = await import('../lib/agents/content.ts')
 const { categoryDetails, homepageFaqs, testimonials, trustItems, shippingReturnsCopy } = await import('../lib/mock-data.ts')
 const { countries } = await import('../lib/address/countries.ts')
-const allowed = new Set(['Meister', 'MEISTER.', '#WeAreFamily', 'your@email.com', 'SKU', 'Instagram', 'TikTok', 'YouTube', 'Facebook', '{value0}, {value1}'])
+const allowed = new Set(['Meister', 'MEISTER.', '#WeAreFamily', 'your@email.com', 'SKU', 'Instagram', 'TikTok', 'YouTube', 'Facebook', '{value0}, {value1}', 'mm_cart', 'mm_session', 'meister_locale'])
 const missing = new Set()
 const check = source => { if (/[a-z]/i.test(source) && !allowed.has(source) && translate('el', source) === source) missing.add(source) }
 let calls = 0
@@ -24,7 +24,7 @@ for (const file of files) {
   walk(sf)
 }
 for(const [,page] of Object.entries(informationPages).filter(([path])=>!path.startsWith('/docs'))) {
-  check(page.title); for(const section of page.sections) { check(section.heading); section.paragraphs.forEach(check) }
+  check(page.title); check(page.description); for(const section of page.sections) { check(section.heading); [...section.paragraphs, ...(section.items ?? []), ...(section.notes ?? []), ...(section.table?.head ?? []), ...(section.table?.rows.flat() ?? [])].forEach(check) }
 }
 for(const c of categoryDetails) { [c.name,c.tagline,c.marqueeText].forEach(check); c.accordionItems.forEach(a=>[a.headline,a.body].forEach(check)) }
 homepageFaqs.forEach(f=>[f.q,f.a].forEach(check)); testimonials.forEach(t=>check(t.quote)); trustItems.forEach(t=>[t.title,t.detail].forEach(check)); shippingReturnsCopy.forEach(s=>[s.headline,s.body].forEach(check)); countries.forEach(c=>check(c.name))

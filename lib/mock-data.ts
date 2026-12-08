@@ -254,11 +254,11 @@ export const trustItems: readonly TrustItem[] = [
 export const shippingReturnsCopy = [
   {
     headline: 'Delivery',
-    body: 'Delivery options and charges are calculated at checkout for your address and cart. Contact the store to confirm delivery timing.',
+    body: 'In-stock orders are dispatched within 1 working day. Courier delivery in Greece costs €3 up to 4 kg (+€1.50 per extra kg) and usually takes 1–3 working days, or 2–5 to the islands. BOX NOW lockers and free store pickup are also available, and we ship to Cyprus. The exact charge is shown at checkout; see the Shipping page for details.',
   },
   {
     headline: 'Returns',
-    body: 'You have 14 days from delivery to return an unused item in its original packaging. Contact us first and we will send you the return instructions. Refunds are issued to the original payment method.',
+    body: 'You can withdraw from your purchase within 14 days of receiving it, without giving a reason, and you may try items on as you would in a shop. Tell us by email or phone, then send the items back; you pay the return postage and we refund you, including the original standard delivery charge, within 14 days. Made-to-measure and custom items are excluded. Faulty items are covered by the 2-year legal guarantee. See the Returns page for details.',
   },
   {
     headline: 'Not sure about sizing?',
@@ -274,15 +274,15 @@ export const shippingReturnsCopy = [
 export const homepageFaqs = [
   {
     q: 'Will it fit, and what if it does not?',
-    a: 'Every wetsuit and fin page has a size chart. A wetsuit should feel snug with no gaps at the neck, wrists or ankles. For fin foot pockets, order your normal shoe size, or one size up if you dive with socks. Not sure which size to pick? Email us at info@meister.gr before you order, because we dive this gear ourselves. If it still is not right, you have 14 days to exchange or return it.',
+    a: 'Every wetsuit and fin page has a size chart. A wetsuit should feel snug with no gaps at the neck, wrists or ankles. For fin foot pockets, order your normal shoe size, or one size up if you dive with socks. Not sure which size to pick? Email us at info@dive-meister.com before you order, because we dive this gear ourselves. If it still is not right, you can return it within 14 days of receiving it.',
   },
   {
     q: 'What is your return and exchange policy?',
-    a: 'You have 14 days from delivery to return or exchange an unused item in its original packaging. Message us first at info@meister.gr and we will send return instructions. Refunds go back to your original payment method. If an item arrives faulty or we sent the wrong one, we cover the return shipping and fix it right away.',
+    a: 'You can withdraw from your purchase within 14 days of receiving it, without giving a reason, and try items on as you would in a shop. Tell us at info@dive-meister.com, then send the items back; you pay the return postage, and we refund you, including the original standard delivery charge, within 14 days. For a different size, return the item and place a new order. Made-to-measure and custom items are excluded. If an item arrives faulty or we sent the wrong one, the 2-year legal guarantee applies and we cover the return shipping.',
   },
   {
     q: 'How much is shipping and how fast will it arrive?',
-    a: 'Delivery options and charges are calculated at checkout for your address and cart. Contact the store at info@dive-meister.com or +30 210 5317549 to confirm delivery timing.',
+    a: 'In-stock orders are dispatched within 1 working day. Courier delivery in Greece costs €3 up to 4 kg (+€1.50 per extra kg) and usually takes 1–3 working days, or 2–5 to the islands. BOX NOW lockers start at €3, store pickup in Egaleo is free, and we also ship to Cyprus. The exact charge is shown at checkout before you pay.',
   },
   {
     q: 'Who makes this gear, and is it genuine?',
