@@ -38,3 +38,25 @@ test('the WooCommerce shipping class reaches the product and its variations', ()
   assert.deepEqual(detail.variants.map(v => v.noBoxNow), [true, false])
   assert.equal(mapProductDetail({ ...wc, shipping_class: '' }, []).noBoxNow, false)
 })
+
+test('boxed dimensions too large for the biggest locker rule out BOX NOW; unknown sizes do not', async () => {
+  const { blocksBoxNow, exceedsBoxNowLocker } = await import('../lib/checkout/box-now-restriction.ts')
+  assert.equal(exceedsBoxNowLocker({ length: '90', width: '25', height: '12' }), true, 'long fins')
+  assert.equal(exceedsBoxNowLocker({ length: '40', width: '30', height: '8' }), false, 'wetsuit box')
+  assert.equal(exceedsBoxNowLocker({ length: '60', width: '45', height: '36' }), false, 'exactly the large locker')
+  assert.equal(exceedsBoxNowLocker({ length: '50', width: '50', height: '40' }), true, 'too tall on every side')
+  assert.equal(exceedsBoxNowLocker({ length: '90', width: '', height: '12' }), false, 'incomplete: plugin books Large')
+  assert.equal(blocksBoxNow('', '', { length: '90', width: '25', height: '12' }), true)
+  assert.equal(blocksBoxNow('no-box-now', '', { length: '10', width: '10', height: '10' }), true, 'class override still wins')
+  assert.equal(blocksBoxNow('', '', null), false)
+})
+
+test('product and variation BOX NOW flags follow boxed dimensions (variation falls back to the parent)', () => {
+  const wc = { id: 9, name: 'Fins', slug: 'fins', permalink: '', price: '100', regular_price: '100', sale_price: '', on_sale: false, type: 'variable',
+    stock_status: 'instock', categories: [], images: [], attributes: [], variations: [10, 11], related_ids: [], price_html: '',
+    description: '', short_description: '', sku: '', weight: '', dimensions: { length: '95', width: '25', height: '12' }, shipping_class: '' }
+  const variation = (id, dimensions) => ({ id, price: '100', regular_price: '100', sale_price: '', on_sale: false, stock_status: 'instock', attributes: [], shipping_class: '', dimensions })
+  const detail = mapProductDetail(wc, [variation(10, { length: '', width: '', height: '' }), variation(11, { length: '40', width: '30', height: '5' })])
+  assert.equal(detail.noBoxNow, true, 'parent box too long')
+  assert.deepEqual(detail.variants.map(v => v.noBoxNow), [true, false], 'own dimensions win; empty ones inherit')
+})

@@ -12,9 +12,8 @@ export interface MeasurementUnits { weight?: string; dimensions?: string }
 export interface ComparisonRow { key: string; label: string; values: string[]; different: boolean }
 const normalize = (value: string) => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase()
 const valuesKey = (values: string[]) => JSON.stringify([...new Set(values.map(normalize).filter(Boolean))].sort())
-const positive = (value: string) => Number.isFinite(Number(value)) && Number(value) > 0
 
-export function buildComparisonRows(products: CompareProduct[], units: MeasurementUnits): ComparisonRow[] {
+export function buildComparisonRows(products: CompareProduct[]): ComparisonRow[] {
   const rows: ComparisonRow[] = []
   const add = (key: string, label: string, values: string[], normalized = values.map(normalize)) => {
     if (!values.some(Boolean)) return
@@ -32,9 +31,7 @@ export function buildComparisonRows(products: CompareProduct[], units: Measureme
     const options = products.map(product => product.attributes.filter(attribute => attribute.key === key).flatMap(attribute => attribute.values).filter(value => value.trim()))
     add(key, label, options.map(values => [...new Set(values)].join(' · ')), options.map(valuesKey))
   }
-  if (units.weight) add('weight', `Weight (${units.weight})`, products.map(product => positive(product.weight) ? product.weight : ''))
-  if (units.dimensions) add('dimensions', `Shipping dimensions (${units.dimensions})`, products.map(product => [
-    ['L', product.dimensions.length], ['W', product.dimensions.width], ['H', product.dimensions.height],
-  ].filter(([, value]) => positive(value)).map(([axis, value]) => `${axis} ${value}`).join(' × ')))
+  // WooCommerce weight and dimensions are the boxed shipping weight/size
+  // (used for delivery prices and BOX NOW), not product specifications.
   return rows
 }

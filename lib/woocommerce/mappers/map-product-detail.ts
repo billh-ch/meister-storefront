@@ -15,7 +15,7 @@ import { mapCategorySlug } from './category-map'
 import { hasPriceRange } from './has-price-range'
 import { resolveImageUrl } from './resolve-image-url'
 import { toStockStatus } from './stock-status'
-import { blocksBoxNow } from '@/lib/checkout/box-now-restriction'
+import { blocksBoxNow, completeDimensions, type BoxedDimensions } from '@/lib/checkout/box-now-restriction'
 
 /**
  * Kept separate from `map-product.ts` on purpose: the listing mapper runs
@@ -28,7 +28,7 @@ function toNumber(raw: string): number {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
-function mapVariant(variation: WcVariation, parentClass?: string): ProductVariant {
+function mapVariant(variation: WcVariation, parentClass?: string, parentDims?: BoxedDimensions): ProductVariant {
   const price = toNumber(variation.price)
 
   return {
@@ -49,7 +49,7 @@ function mapVariant(variation: WcVariation, parentClass?: string): ProductVarian
     attributes: Object.fromEntries(
       variation.attributes.map((attribute) => [attribute.name, attribute.option]),
     ),
-    noBoxNow: blocksBoxNow(parentClass, variation.shipping_class),
+    noBoxNow: blocksBoxNow(parentClass, variation.shipping_class, completeDimensions(variation.dimensions) ? variation.dimensions : parentDims),
   }
 }
 
@@ -154,11 +154,11 @@ export function mapProductDetail(
     onSale: wc.on_sale,
     priceFrom: derivePriceFrom(wc, variations),
     attributes: mapAttributes(wc),
-    variants: variations.map((variation) => mapVariant(variation, wc.shipping_class)),
+    variants: variations.map((variation) => mapVariant(variation, wc.shipping_class, wc.dimensions)),
     weight: wc.weight ?? '',
     dimensions: wc.dimensions ?? { length: '', width: '', height: '' },
     addons: mapAddons(wc, locale),
-    noBoxNow: blocksBoxNow(wc.shipping_class),
+    noBoxNow: blocksBoxNow(wc.shipping_class, null, wc.dimensions),
   }
 }
 

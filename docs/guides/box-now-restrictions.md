@@ -1,6 +1,9 @@
 # Products that can't go by BOX NOW
 
-Some products don't fit a BOX NOW locker: long fins, spearguns, long gun bags. Mark them with the WooCommerce **shipping class `no-box-now`**. A cart containing any of them can't use BOX NOW.
+Some products don't fit a BOX NOW locker: long fins, spearguns, long gun bags. A cart containing any of them can't use BOX NOW. A product is ruled out in either of two ways:
+
+- **Automatically, by its boxed dimensions.** If length, width and height are all filled in and the box can't lie flat in the largest locker, it is ruled out. The largest locker is 36 cm high with a 45 × 60 cm floor. See `docs/guides/shipping-by-weight.md`.
+- **Manually, with the WooCommerce shipping class `no-box-now`.** Use this for items whose dimensions are missing, or that fit on paper but not in practice.
 
 ## What the customer sees
 
@@ -21,13 +24,13 @@ The slug must be exactly `no-box-now`. The display name can be anything.
 
 ## Notes
 
-- The rule is manual. A product nobody marks can still be sent with BOX NOW, so check every long item, not only fins.
+- A product with no dimensions and no `no-box-now` class can still be sent with BOX NOW. WooCommerce → Meister Shipping lists products missing dimensions.
 - It applies to the WooCommerce the storefront reads. When the storefront moves to another backend (back to the Pi, or managed hosting), recreate the class and mark the products there too.
 - Changes show on the product page within about 30 seconds (or right away via the product webhook). Checkout always reads products fresh.
 
 ## Code
 
-- Rule: `lib/checkout/box-now-restriction.ts` (`NO_BOX_NOW_SHIPPING_CLASS`).
+- Rule: `lib/checkout/box-now-restriction.ts` (`NO_BOX_NOW_SHIPPING_CLASS`, `exceedsBoxNowLocker`). The plugin uses the same fit rule (`MSH_Core::fits_locker`).
 - Product data: `shipping_class` from WooCommerce REST, mapped to `noBoxNow` in `lib/woocommerce/mappers/map-product-detail.ts`; carried on cart lines by `lib/cart/resolve.ts`.
 - Quote: `lib/checkout/shipping.ts` marks BOX NOW with `blockedBy` (item names).
 - UI: `components/checkout/delivery-methods.tsx`, `components/product/product-buy-box.tsx`.

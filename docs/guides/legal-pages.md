@@ -25,16 +25,11 @@ The pages are written from the research summarised below. **They have not been r
 ## Things the shop must keep true (the pages promise them)
 
 1. **Shipping prices must match WooCommerce.** The page publishes:
-   - courier Greece: €3 up to 4 kg, +€1.50 per extra kg;
-   - courier Cyprus: €15 up to 2 kg, +€5.50 per extra kg;
-   - BOX NOW by locker size: €3/€4/€8 mainland, €4/€5/€9 islands, Cyprus from €7.
+   - courier Greece: €3 up to 4 kg, +€1.50 for each started kg;
+   - courier Cyprus: €15 up to 2 kg, +€5.50 for each started kg;
+   - BOX NOW: €3 anywhere in Greece.
 
-   Checkout charges whatever the WooCommerce shipping zones return. Remember:
-   - WooCommerce rates are **net of VAT**: €3 gross is entered as €2.42 (`docs/guides/delivery-prices.md`);
-   - every product needs a **correct weight**;
-   - if a publicly shown price differs from what checkout charges, that is a misleading commercial practice.
-
-   If prices change, update the page and WooCommerce together.
+   These come from the Meister Shipping plugin and the BOX NOW method's price (`docs/guides/shipping-by-weight.md`). Every product needs a correct shipping weight. If a publicly shown price differs from what checkout charges, that is a misleading commercial practice. If prices change, update the page and WooCommerce together.
 2. **Dispatch within 1 working day**, and delivery within **30 days** at most (CRD art. 18).
 3. **Sale prices:** the struck-through "before" price must be the lowest price of the previous 30 days (Directive 98/6/EC art. 6a). WooCommerce keeps no price history, so this is an operating rule. Only put an item on sale if its regular price has really been charged for the last 30 days.
 4. **Refunds** go out within 14 days of the withdrawal notice. They include the original standard delivery charge. You may hold the refund until the goods come back or the customer proves they sent them.

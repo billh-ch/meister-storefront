@@ -8,6 +8,10 @@ WooCommerce stores **delivery rates without VAT**, unlike product prices, which 
 
 Before this fix, the storefront charged only the net rate. A "€3" rate cost the customer €3.00 while WooCommerce recorded €3.72.
 
+## Courier by weight (Meister Shipping plugin)
+
+The "Meister courier (by weight)" method takes prices **including VAT** and works out the net cost itself. See `docs/guides/shipping-by-weight.md`. The table below applies to flat-rate methods and BOX NOW's own price field.
+
 ## Setting a rate (WooCommerce → Settings → Shipping)
 
 Enter the rate **before VAT**. With 24% VAT and 2-decimal rounding:

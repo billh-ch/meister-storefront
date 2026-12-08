@@ -15,13 +15,10 @@ test('attribute differences ignore option order, case and whitespace',()=>{
  const rows=model.buildComparisonRows([product('1',[{key:'wc:1',name:'Sizes',values:[' M ','L']}]),product('2',[{key:'wc:1',name:'Sizes',values:['l','m']}])],{})
  assert.equal(rows.find(row=>row.key==='wc:1').different,false)
 })
-test('empty attributes are omitted and measurements require verified units',()=>{
+test('empty attributes are omitted and shipping weight/dimensions are never compared',()=>{
  assert.equal(typeof model.buildComparisonRows,'function')
- const p={...product('1',[{key:'wc:1',name:'Empty',values:[' ']}]),weight:'2',dimensions:{length:'10',width:'',height:''}}
- assert.equal(model.buildComparisonRows([p],{}).some(row=>['weight','dimensions','wc:1'].includes(row.key)),false)
- const rows=model.buildComparisonRows([p],{weight:'g',dimensions:'mm'})
- assert.equal(rows.find(row=>row.key==='weight').label,'Weight (g)')
- assert.equal(rows.find(row=>row.key==='dimensions').values[0],'L 10')
+ const p={...product('1',[{key:'wc:1',name:'Empty',values:[' ']}]),weight:'2',dimensions:{length:'10',width:'5',height:'3'}}
+ for(const units of [{},{weight:'kg',dimensions:'cm'}]) assert.equal(model.buildComparisonRows([p],units).some(row=>['weight','dimensions','wc:1'].includes(row.key)),false)
 })
 test('comparison mapper hides private attributes and matches custom names consistently',()=>{
  assert.equal(typeof model.mapCompareProduct,'function')

@@ -39,7 +39,7 @@ export default function ComparisonContent() {
   const products = items.flatMap(item => catalog.products.filter(product => product.id === item.id))
   const missing = items.filter(item => !products.some(product => product.id === item.id))
   const mixedCategories = new Set(products.map(product => product.category)).size > 1
-  const rows = buildComparisonRows(products, catalog.units)
+  const rows = buildComparisonRows(products)
   return <>
     {storageWarning}
     {missing.map(item => <div key={item.id} className="mb-4 flex items-center justify-between gap-3 border border-[#444444] p-3 text-xs"><p>{t('{name} is no longer available for comparison.', { name: item.name })}</p><button type="button" aria-label={t("Remove unavailable {value0} from comparison", { value0: item.name })} onClick={() => remove(item.id)} className="min-h-11 shrink-0 px-3 text-[#FFD700] underline">{t("Remove")}</button></div>)}
@@ -62,7 +62,7 @@ export default function ComparisonContent() {
             </th>)}
           </tr></thead>
           <tbody>{rows.map(row => <tr key={row.key} data-different={highlight && row.different ? 'true' : undefined} className={highlight && row.different ? 'bg-[#FFD700]/10' : ''}>
-            <th scope="row" className={`sticky left-0 z-10 break-words border-r border-b border-[#444444] p-3 text-left ${highlight && row.different ? 'bg-[#38301A] text-[#FFD700]' : 'bg-[#1B1B18]'}`}>{row.key === 'weight' ? t('Weight ({unit})', { unit: catalog.units.weight ?? '' }) : row.key === 'dimensions' ? t('Shipping dimensions ({unit})', { unit: catalog.units.dimensions ?? '' }) : isOptionRow(row.key) ? translateOption(locale, row.label) : t(row.label)}</th>
+            <th scope="row" className={`sticky left-0 z-10 break-words border-r border-b border-[#444444] p-3 text-left ${highlight && row.different ? 'bg-[#38301A] text-[#FFD700]' : 'bg-[#1B1B18]'}`}>{isOptionRow(row.key) ? translateOption(locale, row.label) : t(row.label)}</th>
             {row.values.map((value, index) => <td key={products[index].id} className="break-words border-r border-b border-[#444444] p-3 align-top text-[#CCCCCC] last:border-r-0">{row.key === 'availability' || value === 'Not specified' ? t(value) : row.key === 'price' && value.startsWith('From ') ? t('From ') + value.slice(5) : isOptionRow(row.key) ? translateOptionList(locale, value) : value}</td>)}
           </tr>)}</tbody>
         </table>
