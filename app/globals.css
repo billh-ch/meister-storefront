@@ -13,6 +13,12 @@
   --color-background: #1B1B18;
   --color-foreground: #ffffff;
 
+  /* National flag colours (language selector only) */
+  --color-flag-gr-blue: #0D5EAF;
+  --color-flag-uk-blue: #012169;
+  --color-flag-uk-red: #C8102E;
+  --color-flag-white: #FFFFFF;
+
   /* Typography */
   --font-display: var(--font-dela-gothic), sans-serif;
   --font-sans: var(--font-space-mono), ui-monospace, monospace;
