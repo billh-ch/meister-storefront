@@ -1,13 +1,13 @@
 import { inputTranslator, requestLocaleSchema } from '@/lib/i18n/request'
 import { z } from 'zod'
-import { addressSchema } from '@/lib/address/schema'
+import { checkoutAddressSchema } from '@/lib/address/schema'
 import { createCheckoutSessionAction } from '@/lib/checkout/actions'
 import { boxNowLockerSelectionSchema } from '@/lib/checkout/box-now'
 
 const headers = { 'Cache-Control': 'private, no-store' }
 const checkoutSessionSchema = z.object({
   locale: requestLocaleSchema,
-  address: addressSchema,
+  address: checkoutAddressSchema,
   deliveryMethodId: z.string().min(1).max(150),
   expected: z.object({ cartSignature: z.string().min(1).max(16000), shippingCost: z.number().finite().nonnegative(), discount: z.number().finite().nonnegative().optional() }),
   couponCode: z.string().min(1).max(60).optional(),

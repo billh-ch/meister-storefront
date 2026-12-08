@@ -29,7 +29,9 @@ try {
     await page.getByRole('radio').first().waitFor()
     const phone = await page.getByLabel('Phone', { exact: true }).boundingBox()
     const delivery = await page.getByRole('group', { name: 'Delivery method' }).boundingBox()
-    assert.ok(delivery.y > phone.y + phone.height, 'Delivery follows every address field')
+    const street = await page.getByLabel('Address', { exact: true }).boundingBox()
+    assert.ok(delivery.y + delivery.height < street.y, 'Delivery options come before the street address')
+    assert.ok(delivery.y + delivery.height < phone.y, 'Delivery options come before the contact details')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `No checkout overflow at ${width}`)
     if (width < 1024) {
       const total = await page.getByText('TOTAL', { exact: true }).boundingBox()

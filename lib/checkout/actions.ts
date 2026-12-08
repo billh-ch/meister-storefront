@@ -9,13 +9,14 @@ import { resolveCartItems } from '@/lib/cart/resolve'
 import { cartLinesMetadata, stripeProductLineItems } from './stripe-lines'
 import { getStripe } from '@/lib/stripe'
 import { getBaseUrl } from '@/lib/url'
-import { addressSchema, shippingAddressSchema, type AddressInput, type ShippingAddressInput } from '@/lib/address/schema'
+import { addressSchema, checkoutAddressSchema, shippingAddressSchema, type CheckoutAddressInput, type ShippingAddressInput } from '@/lib/address/schema'
 import { toWcAddress } from '@/lib/address/map-address'
 import { updateWcCustomerAddress } from '@/lib/woocommerce/queries/update-customer-address'
 import type { ShippingMethod } from '@/lib/woocommerce'
 import { quoteResolvedCart } from './shipping'
 import { getShippingQuote } from './get-shipping-quote'
-import { checkoutCartSignature } from './model'
+import { checkoutCartSignature, normalizeShippingAddress } from './model'
+import { deliveryKind } from './delivery-kind'
 import { lockerToStripeMetadata, type BoxNowLocker, type BoxNowLockerSelection } from './box-now'
 import { resolveCheckoutLocker } from './get-box-now-locker'
 import { validateCoupon } from '@/lib/coupons/validate'
@@ -49,7 +50,7 @@ export async function getShippingMethodsAction(input: ShippingAddressInput): Pro
  * id but never dictate what gets charged in either system.
  */
 export async function createCheckoutSessionAction(
-  input: AddressInput,
+  input: CheckoutAddressInput,
   deliveryMethodId: string,
   expected?: { cartSignature: string; shippingCost: number; discount?: number },
   boxNowLocker?: BoxNowLockerSelection,
@@ -67,7 +68,7 @@ export async function createCheckoutSessionAction(
   const wcCustomerId = session.wcCustomerId
   const isGuest = !wcCustomerId
 
-  const parsed = addressSchema.safeParse(input)
+  const parsed = checkoutAddressSchema.safeParse(input)
   if (!parsed.success) {
     return { error: t('Please fill in every required field.') }
   }
@@ -91,30 +92,36 @@ export async function createCheckoutSessionAction(
     return { error: t('Your cart or product prices have changed. Please review your cart before paying.'), refreshShipping: true }
   }
 
-  // Best-effort — remembers the address for next time, but must never block
-  // or fail checkout if the write itself fails. Guests have no customer
-  // record to save it to, so this is skipped for them.
-  if (wcCustomerId) {
-    updateWcCustomerAddress(wcCustomerId, toWcAddress(parsed.data)).catch((error) => {
-      console.error('[account] Failed to save address at checkout:', error)
-    })
-  }
-
   // Re-validated against the shopper's real cart and full validated address
   // — never trust the client's own idea of which method (or price) applies,
   // same principle already used for cart line pricing below. A WooCommerce
   // Store API failure here (the store unreachable, a plugin erroring) must
   // fail checkout cleanly rather than let a stale/tampered method through.
-  const quote = await quoteResolvedCart(resolved, {
-      country: parsed.data.country,
-      city: parsed.data.city,
-      postcode: parsed.data.postcode,
-      address1: parsed.data.address1,
-  })
+  // Only the parts of the address the customer was asked for: the country
+  // always, the street address only for home delivery.
+  const quote = await quoteResolvedCart(resolved, normalizeShippingAddress(parsed.data))
   if (quote.status !== 'ready') return { error: t(quote.error), refreshShipping: true }
   const method = quote.methods.find((candidate) => candidate.id === deliveryMethodId)
   if (!method) {
     return { error: t('Please choose a delivery method.'), refreshShipping: true }
+  }
+  // The method decides what else is required. Pickup and BOX NOW need no
+  // street address; home delivery does, checked here rather than trusted
+  // from whichever fields the browser happened to show.
+  const kind = deliveryKind(parsed.data.country, method)
+  let homeAddress: ReturnType<typeof addressSchema.parse> | undefined
+  if (kind === 'address') {
+    const full = addressSchema.safeParse(parsed.data)
+    if (!full.success) return { error: t('Please enter your delivery address.') }
+    homeAddress = full.data
+    // Best-effort — remembers the address for next time, but must never block
+    // or fail checkout. Guests have no customer record, and pickup/locker
+    // orders have no home address to save (never overwrite a saved one).
+    if (wcCustomerId) {
+      updateWcCustomerAddress(wcCustomerId, toWcAddress(homeAddress)).catch((error) => {
+        console.error('[account] Failed to save address at checkout:', error)
+      })
+    }
   }
   const shipping = method.cost
   if (expected && Math.round(expected.shippingCost * 100) !== Math.round(shipping * 100)) {
@@ -207,10 +214,11 @@ export async function createCheckoutSessionAction(
         ship_email: parsed.data.email ?? '',
         ship_first_name: parsed.data.firstName,
         ship_last_name: parsed.data.lastName,
-        ship_address1: parsed.data.address1,
-        ship_address2: parsed.data.address2 ?? '',
-        ship_city: parsed.data.city,
-        ship_postcode: parsed.data.postcode,
+        // Street address only for home delivery; pickup and BOX NOW orders carry contact details only.
+        ship_address1: homeAddress?.address1 ?? '',
+        ship_address2: homeAddress?.address2 ?? '',
+        ship_city: homeAddress?.city ?? '',
+        ship_postcode: homeAddress?.postcode ?? '',
         ship_country: parsed.data.country,
         ship_phone: parsed.data.phone,
         ...(locker ? lockerToStripeMetadata(locker) : {}),

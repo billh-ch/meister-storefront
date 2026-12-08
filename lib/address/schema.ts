@@ -28,3 +28,21 @@ export const shippingAddressSchema = addressSchema
   .partial({ city: true, postcode: true, address1: true })
 
 export type ShippingAddressInput = z.infer<typeof shippingAddressSchema>
+
+/** Contact details every checkout needs, whatever the delivery method. */
+export const contactSchema = addressSchema.pick({ firstName: true, lastName: true, phone: true, email: true, country: true })
+
+/**
+ * What checkout submits: contact details always, the street address only
+ * when it was shown (home delivery). Whether a street address is required is
+ * decided on the server once the delivery method is known
+ * (`lib/checkout/delivery-kind.ts`), never by the browser.
+ */
+export const checkoutAddressSchema = contactSchema.extend({
+  address1: z.string().optional(),
+  address2: z.string().optional(),
+  city: z.string().optional(),
+  postcode: z.string().optional(),
+})
+
+export type CheckoutAddressInput = z.infer<typeof checkoutAddressSchema>

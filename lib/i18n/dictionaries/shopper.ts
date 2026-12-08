@@ -518,4 +518,13 @@ export const shopperGreek: Record<string, string> = {
   "This order is being updated. Please refresh the page in a moment.": "Η παραγγελία ενημερώνεται. Ανανεώστε τη σελίδα σε λίγο.",
   "We could not confirm the cancellation right now. If it went through, you will receive an email shortly. Otherwise, please try again in a few minutes or contact us.": "Δεν ήταν δυνατή η επιβεβαίωση της ακύρωσης αυτή τη στιγμή. Αν ολοκληρώθηκε, θα λάβετε σύντομα email. Διαφορετικά, δοκιμάστε ξανά σε λίγα λεπτά ή επικοινωνήστε μαζί μας.",
   "Your order has been cancelled. Your refund is on its way and usually appears within 5–10 business days.": "Η παραγγελία σας ακυρώθηκε. Η επιστροφή χρημάτων είναι καθ' οδόν και συνήθως εμφανίζεται μέσα σε 5–10 εργάσιμες ημέρες.",
+  "Leoforos Athinon 387, 12243 Egaleo": "Λεωφ. Αθηνών 387, 122 43 Αιγάλεω",
+  "Opening hours": "Ωράριο",
+  "Mon & Wed: 10:00–18:00": "Δευτέρα & Τετάρτη: 10:00–18:00",
+  "Tue, Thu & Fri: 10:00–20:30": "Τρίτη, Πέμπτη & Παρασκευή: 10:00–20:30",
+  "Sat: 10:00–15:00": "Σάββατο: 10:00–15:00",
+  "Sun: closed": "Κυριακή: κλειστά",
+  "We'll email you when your order is ready to collect.": "Θα σας στείλουμε email όταν η παραγγελία σας είναι έτοιμη για παραλαβή.",
+  "Contact details": "Στοιχεία επικοινωνίας",
+  "Please enter your delivery address.": "Συμπληρώστε τη διεύθυνση παράδοσης.",
 }
