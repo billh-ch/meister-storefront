@@ -31,7 +31,18 @@ const syne = Syne({
   display: 'swap',
 })
 
-/** Space Mono — monospace body font used throughout the design */
+/** Syne again, Greek letters only and not preloaded: on English pages it
+ *  draws Greek characters inside Zalando Sans headings (Zalando has no Greek).
+ *  Variable, so 800-weight headings don't get synthetic bold. */
+const syneGreekFallback = Syne({
+  subsets: ['greek'],
+  preload: false,
+  variable: '--font-syne-greek',
+  display: 'swap',
+})
+
+/** Space Mono — monospace body font used throughout the design. No Greek
+ *  letters: see `primaryFamily` below. */
 const spaceMono = Space_Mono({
   weight: ['400', '700'],
   style: ['normal', 'italic'],
@@ -43,6 +54,22 @@ const spaceMono = Space_Mono({
 const cascadiaMono = Cascadia_Mono({
   style: 'normal', subsets: ['latin', 'greek'], variable: '--font-cascadia-mono', display: 'swap',
 })
+
+/** The font's own family name, without the metric-adjusted fallback Next
+ *  appends ("Space Mono Fallback" = local Arial scaled 137%). Space Mono and
+ *  Zalando Sans have no Greek letters, so on English pages that Arial face drew
+ *  every Greek letter before the Greek-capable font was reached. globals.css
+ *  puts the Greek-capable font straight after these names and the full
+ *  next/font stack (with its fallback) last. `adjustFontFallback: false` is
+ *  ignored by Turbopack, hence this. */
+function primaryFamily(font: { style: { fontFamily: string } }): string {
+  return font.style.fontFamily.split(',')[0].trim()
+}
+
+const englishFontNames = {
+  '--font-english-mono-name': primaryFamily(spaceMono),
+  '--font-english-display-name': primaryFamily(zalandoSansExpanded),
+} as React.CSSProperties
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -72,7 +99,8 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir="ltr"
-      className={`${locale === 'el' ? syne.variable : zalandoSansExpanded.variable} ${spaceMono.variable} ${cascadiaMono.variable}`}
+      style={locale === 'el' ? undefined : englishFontNames}
+      className={`${locale === 'el' ? syne.variable : `${zalandoSansExpanded.variable} ${syneGreekFallback.variable}`} ${spaceMono.variable} ${cascadiaMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         <LocaleProvider locale={locale}>

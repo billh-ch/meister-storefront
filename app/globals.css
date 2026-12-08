@@ -312,11 +312,16 @@ body {
 /* Native cart dialogs own the viewport while open. */
 body:has(dialog[open]) .compare-tray { display: none; }
 
-/* Aliases cover inline font references throughout the storefront. Cascadia
-   supplies native Greek catalog glyphs on English pages too. */
+/* Aliases cover inline font references throughout the storefront. Neither
+   English font has Greek letters, so on English pages Greek text (catalog
+   names, the legal entity, the language switcher) falls through to the font
+   the Greek site uses for the same role: Cascadia Mono for body text, Syne for
+   headings. The *-name variables (set on <html> in app/layout.tsx) are the
+   bare family names, so next/font's metric-adjusted Arial fallback can't sit
+   in between and draw the Greek; the full stacks come last. */
 html {
-  --font-space-mono: var(--font-english-mono), var(--font-cascadia-mono);
-  --font-dela-gothic: var(--font-english-display), var(--font-cascadia-mono);
+  --font-space-mono: var(--font-english-mono-name, "Space Mono"), var(--font-cascadia-mono), var(--font-english-mono);
+  --font-dela-gothic: var(--font-english-display-name, "Zalando Sans Expanded"), var(--font-syne-greek), var(--font-cascadia-mono), var(--font-english-display);
 }
 html[lang="el"] {
   --font-space-mono: var(--font-cascadia-mono);
