@@ -1,5 +1,14 @@
 # Testing the new catalog on staging (free, before any production server)
 
+> **Current quick setup (Dec 2026).** Instead of the separate `staging.meister.gr` below, **production** (`storefront.meister.gr`) temporarily reads the staging WooCommerce (`NEXT_PUBLIC_WC_URL` = the Funnel URL on port 10000, the staging REST key, a new `SESSION_SECRET`). The staging webhooks point at `storefront.meister.gr`, and `WC_ORDER_WEBHOOK_SECRET` was replaced with a new value that only the staging "Order updated" webhook has.
+>
+> **To switch production back to the Pi** (Vercel → Environment Variables, Production, then redeploy):
+> 1. `NEXT_PUBLIC_WC_URL` → the Pi URL (port 8443).
+> 2. `WC_CONSUMER_KEY` / `WC_CONSUMER_SECRET` → a new Read/Write key created on the Pi.
+> 3. `SESSION_SECRET` → a new random value (signs everyone out; staging and Pi customer IDs differ).
+> 4. Webhook secrets: on the Pi, set the "Order updated" webhook's secret to the current `WC_ORDER_WEBHOOK_SECRET` (or make a new one and put it in both places); check its product webhooks use `WC_WEBHOOK_SECRET`. A mismatched secret silently stops the "completed"/"cancelled" emails.
+> 5. Redeploy, then place one test order and mark it Completed to confirm the email arrives.
+
 Goal: a private copy of the storefront at **https://staging.meister.gr** that reads the **staging WooCommerce** (the new catalog on the Pi, port 8086). It takes payments only in a **Stripe sandbox**, and keeps its own **Redis**. The live site (`storefront.meister.gr` → the old Pi catalog) is untouched. Every piece used here has a free tier.
 
 ```
