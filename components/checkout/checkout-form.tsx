@@ -16,7 +16,9 @@ import { isCountryCode } from '@/lib/address/countries'
 import { checkoutCartSignature, normalizeShippingAddress, type ShippingQuote } from '@/lib/checkout/model'
 import CheckoutCartIssues from './cart-issues'
 import BoxNowLockerPicker from './box-now-locker-picker'
-import { requiresBoxNowLocker, type BoxNowLocker } from '@/lib/checkout/box-now'
+import { type BoxNowLocker } from '@/lib/checkout/box-now'
+import { deliveryKind } from '@/lib/checkout/delivery-kind'
+import PickupInfo from './pickup-info'
 
 const MONO = 'var(--font-space-mono), monospace'
 
@@ -132,7 +134,7 @@ export default function CheckoutForm({
           preferredMethodId.current = nextMethodId
           setSelectedMethodId(nextMethodId)
           const nextMethod = nextMethods.find(method => method.id === nextMethodId)
-          if (next.status === 'ready' && !requiresBoxNowLocker(address.country, nextMethod?.wcMethodId)) setBoxNowLocker(null)
+          if (next.status === 'ready' && deliveryKind(address.country, nextMethod) !== 'locker') setBoxNowLocker(null)
         })
         .catch(() => {
           if (!isCurrent()) return
@@ -167,7 +169,9 @@ export default function CheckoutForm({
 
   const selectedMethod = methods.find((method) => method.id === selectedMethodId)
   const deliveryReady = !shippingPending && quote.status === 'ready' && !!selectedMethod
-  const needsLocker = requiresBoxNowLocker(country, selectedMethod?.wcMethodId)
+  // What the chosen method needs besides contact details (address / locker / nothing).
+  const kind = deliveryKind(country, selectedMethod)
+  const needsLocker = kind === 'locker'
   const canPay = deliveryReady && (!needsLocker || !!boxNowLocker)
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -203,30 +207,9 @@ export default function CheckoutForm({
   return (
       <form ref={formRef} onSubmit={handleSubmit} className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <fieldset disabled={isPending || isRedirecting} className="flex min-w-0 flex-col gap-4 border-0 p-0 lg:col-start-1 lg:row-start-1">
-        {isGuest && (
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="checkout-email"
-              className="text-xs font-bold tracking-wide text-white uppercase"
-              style={{ fontFamily: MONO }}
-            >
-              {t("Email for order confirmation")}
-            </label>
-            <input
-              id="checkout-email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              className="w-full min-w-0 bg-transparent px-3 py-2 text-sm text-white outline-none"
-              style={{ border: '1px solid #444444', fontFamily: MONO }}
-            />
-          </div>
-        )}
-
-        <AddressFields defaultValues={initialAddress} idPrefix="checkout" onCountryChange={() => { setBoxNowLocker(null); refreshShipping() }} onShippingAddressChange={() => refreshShipping()} />
-
-        <section aria-label={t("Delivery options")} aria-busy={shippingPending} className="flex min-h-24 flex-col gap-3 border-t border-white/20 pt-4">
+        <section aria-label={t("Delivery options")} aria-busy={shippingPending} className="flex min-h-24 flex-col gap-3">
+        <h2 className="text-sm font-bold tracking-wide text-white uppercase" style={{ fontFamily: MONO }}>{t("Delivery")}</h2>
+        <AddressFields parts={{ country: true }} defaultValues={initialAddress} idPrefix="checkout" onCountryChange={() => { setBoxNowLocker(null); refreshShipping() }} />
         {shippingPending && (
           <p role="status" className="text-xs text-white" style={{ fontFamily: MONO }}>{t("Updating delivery methods…")}</p>
         )}
@@ -246,7 +229,42 @@ export default function CheckoutForm({
           }} />
           </fieldset>
         ) : null}
+        {kind === 'pickup' && quote.status === 'ready' && !shippingPending ? <PickupInfo /> : null}
         {needsLocker ? <BoxNowLockerPicker postcode={postcode} partnerId={boxNowPartnerId} locker={boxNowLocker} disabled={!deliveryReady || isPending || isRedirecting} onSelect={setBoxNowLocker} /> : null}
+        </section>
+
+        {/* Only home delivery asks for a street address. Hidden + disabled keeps
+            what was typed if the customer switches back, while a disabled
+            fieldset is neither required nor submitted. */}
+        <fieldset hidden={kind !== 'address'} disabled={kind !== 'address'} className="flex min-w-0 flex-col gap-4 border-t border-white/20 border-x-0 border-b-0 p-0 pt-4">
+          <h2 className="text-sm font-bold tracking-wide text-white uppercase" style={{ fontFamily: MONO }}>{t("Delivery address")}</h2>
+          <AddressFields parts={{ street: true }} defaultValues={initialAddress} idPrefix="checkout" onShippingAddressChange={() => refreshShipping()} />
+        </fieldset>
+
+        <section aria-label={t("Contact details")} className="flex min-w-0 flex-col gap-4 border-t border-white/20 pt-4">
+          <h2 className="text-sm font-bold tracking-wide text-white uppercase" style={{ fontFamily: MONO }}>{t("Contact details")}</h2>
+          {isGuest && (
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="checkout-email"
+                className="text-xs font-bold tracking-wide text-white uppercase"
+                style={{ fontFamily: MONO }}
+              >
+                {t("Email for order confirmation")}
+              </label>
+              <input
+                id="checkout-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                className="w-full min-w-0 bg-transparent px-3 py-2 text-sm text-white outline-none"
+                style={{ border: '1px solid #444444', fontFamily: MONO }}
+              />
+            </div>
+          )}
+
+          <AddressFields parts={{ names: true, phone: true }} defaultValues={initialAddress} idPrefix="checkout" />
         </section>
         </fieldset>
 

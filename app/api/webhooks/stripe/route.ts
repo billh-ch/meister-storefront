@@ -18,6 +18,19 @@ import { orderTotalCheck } from '@/lib/checkout/total-check'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+function lockerShippingAddress(contact: WcAddress, locker: NonNullable<ReturnType<typeof lockerFromStripeMetadata>>): WcAddress {
+  return {
+    first_name: contact.first_name,
+    last_name: contact.last_name,
+    address_1: locker.address,
+    address_2: `BOX NOW ${locker.name}`,
+    city: '',
+    postcode: locker.postcode,
+    country: locker.country,
+    phone: contact.phone,
+  }
+}
+
 function addressFromMetadata(metadata: Stripe.Metadata): WcAddress {
   return {
     first_name: metadata.ship_first_name ?? '',
@@ -117,6 +130,7 @@ export async function POST(request: Request) {
     const wcCustomerId = metadata.wcCustomerId ? Number(metadata.wcCustomerId) : 0
     const lines = JSON.parse(metadata.cartLines ?? '[]') as CartLineMeta[]
     const address = addressFromMetadata(metadata)
+    const locker = requiresBoxNowLocker(address.country, metadata.shippingMethodId) ? lockerFromStripeMetadata(metadata) : undefined
 
     if (lines.length === 0) {
       throw new Error('Checkout Session metadata is missing the cart contents')
@@ -149,11 +163,11 @@ export async function POST(request: Request) {
         addonRefs: decodeAddonRefs(line.o) ?? undefined,
       })),
       billing: address,
-      shipping: address,
+      // BOX NOW orders without a home address ship to the locker: show it as
+      // the shipping address too. Pickup orders carry contact details only.
+      shipping: locker && !address.address_1 ? lockerShippingAddress(address, locker) : address,
       transactionId: paymentIntentId,
-      boxNowLocker: requiresBoxNowLocker(address.country, metadata.shippingMethodId)
-        ? lockerFromStripeMetadata(metadata)
-        : undefined,
+      boxNowLocker: locker,
       shippingLine: metadata.shippingMethodId
         ? {
             methodId: metadata.shippingMethodId,

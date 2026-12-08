@@ -177,7 +177,8 @@ export default async function Footer() {
               className="flex flex-col items-center gap-2 text-base not-italic text-[#999999]"
               style={{ fontFamily: 'var(--font-space-mono), monospace' }}
             >
-              <p>{t(BUSINESS_CONTACT.streetAddress)}, {t(BUSINESS_CONTACT.addressLocality)} {BUSINESS_CONTACT.postalCode}</p>
+              {/* The shop's preferred English spelling; the Greek is Αιγάλεω. */}
+              <p>{t(BUSINESS_CONTACT.streetAddress)}, {t('Egaleo')} {BUSINESS_CONTACT.postalCode}</p>
               <a
                 href={`mailto:${BUSINESS_CONTACT.email}`}
                 className="transition-colors hover:text-[#FFD700]"
@@ -192,7 +193,7 @@ export default async function Footer() {
           <div className="flex flex-col items-center gap-0">
             <div className="w-full max-w-[280px] overflow-hidden" style={{ height: '230px' }}>
               <iframe
-                title={t("Meister Dive store location — Aigaleo, Athens")}
+                title={t("Meister Dive store location — Egaleo, Athens")}
                 src={`https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3145.5!2d23.6822!3d37.9927!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14a1bb8c4f6f0001%3A0x0!2sLeoforos%20Athinon%20387%2C%20Aigaleo!5e0!3m2!1s${locale}!2sgr!4v1710000000000!5m2!1s${locale}!2sgr`}
                 width="280"
                 height="230"

@@ -22,18 +22,24 @@ interface AddressFieldsProps {
   onCountryChange?: (country: string) => void
   /** Checkout refreshes rates for postcode/city/address-dependent zones too. */
   onShippingAddressChange?: () => void
+  /** Which groups to render; all by default. Checkout shows them in separate
+   *  sections (country first, street address only for home delivery). */
+  parts?: { names?: boolean; street?: boolean; country?: boolean; phone?: boolean }
 }
+
+const ALL_PARTS = { names: true, street: true, country: true, phone: true }
 
 /** The 8-field address block shared by checkout and the account "saved
  *  address" form — same `name`s either way so both parents read it via
  *  plain `FormData`. `idPrefix` keeps DOM ids unique if both ever render
  *  on the same page (matches `QuantityStepper`'s existing `id` prop). */
-export default function AddressFields({ defaultValues, idPrefix, onCountryChange, onShippingAddressChange }: AddressFieldsProps) {
+export default function AddressFields({ defaultValues, idPrefix, onCountryChange, onShippingAddressChange, parts = ALL_PARTS }: AddressFieldsProps) {
   const t = useTranslation()
 
   const country = defaultValues?.country?.trim().toUpperCase() ?? 'GR'
   return (
     <>
+      {parts.names && (
       <div className="flex gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label htmlFor={`${idPrefix}-first-name`} className={LABEL_CLASS} style={{ fontFamily: MONO }}>
@@ -66,7 +72,9 @@ export default function AddressFields({ defaultValues, idPrefix, onCountryChange
           />
         </div>
       </div>
+      )}
 
+      {parts.street && (<>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${idPrefix}-address1`} className={LABEL_CLASS} style={{ fontFamily: MONO }}>
           {t("Address")}
@@ -133,8 +141,11 @@ export default function AddressFields({ defaultValues, idPrefix, onCountryChange
           />
         </div>
       </div>
+      </>)}
 
+      {(parts.country || parts.phone) && (
       <div className="flex gap-4">
+        {parts.country && (
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label htmlFor={`${idPrefix}-country`} className={LABEL_CLASS} style={{ fontFamily: MONO }}>
             {t("Country")}
@@ -155,6 +166,8 @@ export default function AddressFields({ defaultValues, idPrefix, onCountryChange
             ))}
           </select>
         </div>
+        )}
+        {parts.phone && (
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label htmlFor={`${idPrefix}-phone`} className={LABEL_CLASS} style={{ fontFamily: MONO }}>
             {t("Phone")}
@@ -170,7 +183,9 @@ export default function AddressFields({ defaultValues, idPrefix, onCountryChange
             style={FIELD_STYLE}
           />
         </div>
+        )}
       </div>
+      )}
     </>
   )
 }

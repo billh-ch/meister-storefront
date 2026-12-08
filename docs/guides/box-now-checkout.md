@@ -41,9 +41,11 @@ verified paid webhook into WooCommerce's order-level metadata:
 - `_boxnow_locker_postal_code`
 
 These fields were checked against the official BOX NOW Delivery plugin 3.4.0
-source. The order's shipping method remains `box_now_delivery`. Billing,
-recipient phone/email and existing Stripe fulfillment/retry handling remain
-unchanged. Existing paid sessions created before this feature, which have
+source. The order's shipping method remains `box_now_delivery`. A BOX NOW checkout
+asks only for contact details (name, phone, email) and the locker, never a
+home address: the WooCommerce shipping address is set to the locker's
+address, and billing carries the contact details only. Stripe
+fulfillment/retry handling is unchanged. Existing paid sessions created before this feature, which have
 no locker metadata, can still be fulfilled; new BOX NOW checkouts require a
 verified locker before payment. Network/payment-preparation retries retain
 the current locker selection; changing country or delivery method clears it.

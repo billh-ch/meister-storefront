@@ -3,6 +3,7 @@ import { emailTheme as c, sellerIdentity } from '../config'
 import { addressLines, button, escapeHtml, formatMoney, layout, linesHtml, paragraph, receiptDate, section } from '../html'
 import { heroImage, metaValue, orderNumber, orderTotals, type EmailOrder } from '../order'
 import { extractTracking } from '../tracking'
+import { PICKUP_ADDRESS, PICKUP_HOURS } from '@/lib/checkout/pickup-location'
 
 export interface BuiltEmail { subject: string; html: string; text: string }
 
@@ -42,10 +43,9 @@ function totalsRows(order: EmailOrder, locale: Locale) {
 
 function deliveryHtml(order: EmailOrder, locale: Locale) {
   const t = (s: string) => translate(locale, s)
-  const seller = sellerIdentity()
   const method = order.shipping_lines?.[0]?.method_title
   const locker = lockerLines(order)
-  const where = isPickup(order) ? [seller.address] : locker.length ? locker : addressLines(order.shipping)
+  const where = isPickup(order) ? [translate(locale, PICKUP_ADDRESS), ...PICKUP_HOURS.map(line => translate(locale, line))] : locker.length ? locker : addressLines(order.shipping)
   const title = isPickup(order) ? t('Pickup from our store') : locker.length ? t('Pickup point') : t('Delivery address')
   return { title, where, method, html: section(title, `<p style="margin:0;">${method ? `<strong style="color:${c.text};">${escapeHtml(method)}</strong><br>` : ''}${linesHtml(where)}</p>`) }
 }

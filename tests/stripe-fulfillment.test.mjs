@@ -144,6 +144,38 @@ test('a session without a usable net rate (created before this change) keeps the
   assert.equal((await POST(paidRequest('pi_fixture_net_bad', { metadata: { ...baseMetadata, shippingNet: '2.42abc' } }))).status, 200)
   assert.equal(db.orders.at(-1).shipping_lines[0].total, '3')
 }))
+async function postWith(metadataPatch, pi) {
+  const request = paidRequest(pi)
+  const event = await request.json()
+  Object.assign(event.data.object.metadata, metadataPatch)
+  const body = JSON.stringify(event)
+  return POST(new Request(request.url, { method: 'POST', body, headers: { 'stripe-signature': stripe.webhooks.generateTestHeaderString({ payload: body, secret: 'whsec_fixture' }) } }))
+}
+const noStreet = { ship_address1: '', ship_address2: '', ship_city: '', ship_postcode: '' }
+
+test('a BOX NOW order without a home address ships to the locker address', async () => withBackend(async db => {
+  const { lockerToStripeMetadata } = await import('../lib/checkout/box-now.ts')
+  const locker = { id: '3', name: 'Test locker', address: 'Test Street 144', postcode: '18545', country: 'GR' }
+  const response = await postWith({ ...noStreet, shippingMethodId: 'box_now_delivery', shippingMethodTitle: 'BOX NOW', ...lockerToStripeMetadata(locker) }, 'pi_fixture_locker_only')
+  assert.equal(response.status, 200)
+  const order = db.orders.at(-1)
+  assert.equal(order.shipping.address_1, 'Test Street 144')
+  assert.equal(order.shipping.address_2, 'BOX NOW Test locker')
+  assert.equal(order.shipping.postcode, '18545')
+  assert.equal(order.shipping.first_name, 'Fixture')
+  assert.equal(order.billing.address_1, '', 'billing keeps contact details only')
+  assert.equal(order.billing.email, 'fixture@example.com')
+}))
+
+test('a store pickup order carries contact details and no address', async () => withBackend(async db => {
+  const response = await postWith({ ...noStreet, shippingMethodId: 'local_pickup', shippingMethodTitle: 'Store pickup', shippingCost: '0', shippingNet: '0.00' }, 'pi_fixture_pickup')
+  assert.equal(response.status, 200)
+  const order = db.orders.at(-1)
+  assert.equal(order.shipping_lines[0].method_id, 'local_pickup')
+  assert.equal(order.shipping.address_1, '')
+  assert.equal(order.billing.first_name, 'Fixture')
+  assert.equal(order.billing.email, 'fixture@example.com')
+}))
 test('a paid BOX NOW session saves the selected locker on its WooCommerce order', async () => withBackend(async db => {
   const { lockerToStripeMetadata } = await import('../lib/checkout/box-now.ts')
   const locker = { id: '3', name: 'BOX NOW Test locker', address: 'Test Street 144', postcode: '18545', country: 'GR' }

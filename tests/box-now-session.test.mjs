@@ -33,7 +33,7 @@ async function fixture(methodId, run) {
   const id = `${methodId}:3`
   globalThis.boxNowSessionFixture = {
     cart: { lines: [line], unavailableCount: 0, subtotal: 80 },
-    quote: { status: 'ready', methods: [{ id, wcMethodId: methodId, title: methodId === 'box_now_delivery' ? 'BOX NOW' : 'Courier', cost: 2, netCost: 1.61, isPickup: false }], cartSignature: checkoutCartSignature([line]) },
+    quote: { status: 'ready', methods: [{ id, wcMethodId: methodId, title: methodId === 'box_now_delivery' ? 'BOX NOW' : methodId === 'local_pickup' ? 'Store pickup' : 'Courier', cost: 2, netCost: 1.61, isPickup: methodId === 'local_pickup' }], cartSignature: checkoutCartSignature([line]) },
     stripe: { checkout: { sessions: { create: async input => { state.sessions.push(input); return { url: 'https://checkout.stripe.com/fixture' } } } } },
   }
   globalThis.fetch = async url => {
@@ -41,7 +41,7 @@ async function fixture(methodId, run) {
     assert.equal(String(url), 'https://globallockersprod.z28.web.core.windows.net/PROD/greece/lockers/3.json')
     return Response.json({ id: '3', name: 'Canonical locker', addressLine1: 'Canonical Street 144', postalCode: '18545', country: 'GR' })
   }
-  const request = (locker, locale) => new Request('https://store.fixture.example/api/checkout/session', { method: 'POST', headers: { Origin: 'https://store.fixture.example', 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(locale !== undefined ? { locale } : {}), address, deliveryMethodId: id, expected: { cartSignature: checkoutCartSignature([line]), shippingCost: 2 }, ...(locker ? { boxNowLocker: locker } : {}) }) })
+  const request = (locker, locale, body = address) => new Request('https://store.fixture.example/api/checkout/session', { method: 'POST', headers: { Origin: 'https://store.fixture.example', 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(locale !== undefined ? { locale } : {}), address: body, deliveryMethodId: id, expected: { cartSignature: checkoutCartSignature([line]), shippingCost: 2 }, ...(locker ? { boxNowLocker: locker } : {}) }) })
   try { await run(state, request) }
   finally { globalThis.fetch = original; delete globalThis.boxNowSessionFixture }
 }
@@ -58,7 +58,9 @@ test('the real session route verifies BOX NOW and passes canonical details into 
   assert.equal(session.metadata.boxnow_locker_country, 'GR')
   assert.equal(session.metadata.shippingCost, '2', 'the customer pays the VAT-inclusive delivery price')
   assert.equal(session.metadata.shippingNet, '1.61', 'WooCommerce receives the rate before VAT')
-  assert.equal(session.metadata.ship_address1, address.address1, 'Billing/customer address is retained')
+  assert.equal(session.metadata.ship_address1, '', 'a BOX NOW order carries contact details only, never a home address')
+  assert.equal(session.metadata.ship_first_name, 'Test')
+  assert.equal(session.metadata.ship_phone, address.phone)
   assert.equal(session.metadata.shippingMethodId, 'box_now_delivery')
   assert.equal(session.line_items.at(-1).price_data.unit_amount, 200, 'WooCommerce supplies the shipping price')
 }))
@@ -125,4 +127,41 @@ test('direct checkout action retains the legacy argument positions and rejects m
 }))
 test('legacy delivery action reports invalid address using customer validation copy', async () => fixture('flat_rate', async () => {
   await assert.rejects(getShippingMethodsAction({ country: 'ZZ' }), { message: 'Please check your delivery country and address.' })
+}))
+
+const contactOnly = { email: 'qa@fixture.invalid', firstName: 'Test', lastName: 'Customer', phone: '+302100000000', country: 'GR' }
+
+test('BOX NOW needs no street address, only contact details and a verified locker', async () => fixture('box_now_delivery', async (state, request) => {
+  const response = await POST(request({ id: '3' }, 'en', contactOnly))
+  assert.deepEqual(await response.json(), { url: 'https://checkout.stripe.com/fixture' })
+  assert.equal(state.sessions[0].metadata.ship_city, '')
+  assert.equal(state.sessions[0].metadata.boxnow_locker_id, '3')
+}))
+
+test('store pickup needs no street address and never stores one', async () => fixture('local_pickup', async (state, request) => {
+  assert.deepEqual(await (await POST(request(undefined, 'en', contactOnly))).json(), { url: 'https://checkout.stripe.com/fixture' })
+  // A home address typed before switching to pickup is not carried into the order.
+  assert.deepEqual(await (await POST(request(undefined, 'en', address))).json(), { url: 'https://checkout.stripe.com/fixture' })
+  for (const session of state.sessions) {
+    assert.equal(session.metadata.ship_address1, '')
+    assert.equal(session.metadata.ship_postcode, '')
+    assert.equal(session.metadata.shippingMethodId, 'local_pickup')
+    assert.equal(session.metadata.ship_email, 'qa@fixture.invalid')
+  }
+}))
+
+test('courier delivery still requires the full street address', async () => fixture('flat_rate', async (state, request) => {
+  const response = await POST(request(undefined, 'en', contactOnly))
+  assert.match((await response.json()).error, /delivery address/i)
+  assert.equal(state.sessions.length, 0)
+  assert.deepEqual(await (await POST(request(undefined, 'en', address))).json(), { url: 'https://checkout.stripe.com/fixture' })
+  assert.equal(state.sessions[0].metadata.ship_address1, 'Billing Street 1')
+}))
+
+test('contact details are required for every method', async () => fixture('local_pickup', async (state, request) => {
+  for (const missing of ['firstName', 'lastName', 'phone']) {
+    const response = await POST(request(undefined, 'en', { ...contactOnly, [missing]: '' }))
+    assert.equal(response.status, 400)
+  }
+  assert.equal(state.sessions.length, 0)
 }))
