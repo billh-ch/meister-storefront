@@ -1,0 +1,202 @@
+{
+  "$comment": "Product option names and values in the new WooCommerce catalog (staging export 2026-12-08). Used by tests/option-translations.test.mjs to make sure every option that needs Greek has it.",
+  "options": [
+    {
+      "name": "Belt Color",
+      "values": [
+        "Black",
+        "Blue",
+        "Emerald",
+        "Green",
+        "Grey",
+        "Lilac",
+        "Pink",
+        "Red",
+        "Turquoise",
+        "White",
+        "Yellow"
+      ]
+    },
+    {
+      "name": "Color",
+      "values": [
+        "All Black",
+        "Black",
+        "Blue",
+        "Brown",
+        "Green",
+        "Purple",
+        "Red",
+        "Sand",
+        "Steel Black",
+        "White"
+      ]
+    },
+    {
+      "name": "Foot Pocket",
+      "values": [
+        "C4 250 38-39",
+        "C4 250 40-41",
+        "C4 250 42-43",
+        "C4 250 44-45",
+        "C4 250 46-47",
+        "C4 400 38-39",
+        "C4 400 40-41",
+        "C4 400 42-43",
+        "C4 400 44-45",
+        "C4 400 46-47",
+        "KM DIve 39-40",
+        "KM DIve 41-42",
+        "KM DIve 43-44",
+        "KM DIve 45-46",
+        "KM DIve 47-48",
+        "Mares Razor 39-40",
+        "Mares Razor 41-42",
+        "Mares Razor 43-44",
+        "Mares Razor 45-46",
+        "Mares Razor 47-48",
+        "Mares X-Wing 36-37",
+        "Mares X-Wing 38-39",
+        "Mares X-Wing 40-41",
+        "Mares X-Wing 42-43",
+        "Mares X-Wing 44-45",
+        "Mares X-Wing 46-47",
+        "No foot pocket",
+        "Pathos Fireblade 36-38",
+        "Pathos Fireblade 38-40",
+        "Pathos Fireblade 40-42",
+        "Pathos Fireblade 42-44",
+        "Pathos Fireblade 44-46",
+        "Pathos Fireblade 46-48",
+        "Pathos Fireblade 48-50"
+      ]
+    },
+    {
+      "name": "Length",
+      "values": [
+        "100cm",
+        "105cm",
+        "110cm",
+        "115cm",
+        "120cm",
+        "125cm",
+        "130cm",
+        "135cm",
+        "140cm",
+        "50cm",
+        "55cm",
+        "60cm",
+        "65cm",
+        "75cm",
+        "80cm",
+        "82cm",
+        "85cm",
+        "90cm",
+        "95cm"
+      ]
+    },
+    {
+      "name": "Logo Color",
+      "values": [
+        "Black",
+        "Gold",
+        "Green",
+        "Light blue",
+        "Orange",
+        "Red",
+        "Silver",
+        "White",
+        "Yellow"
+      ]
+    },
+    {
+      "name": "Nerve Stiffness",
+      "values": [
+        "Hard Nerves",
+        "Soft Nerves"
+      ]
+    },
+    {
+      "name": "Shoe Size",
+      "values": [
+        "39-40",
+        "41-42",
+        "43-44",
+        "45-46"
+      ]
+    },
+    {
+      "name": "Size",
+      "values": [
+        "36-38",
+        "38-40",
+        "40-42",
+        "42-44",
+        "44-46",
+        "46-48",
+        "48-50",
+        "L",
+        "L - 3",
+        "Large",
+        "LL - 3Long",
+        "M",
+        "M - 2",
+        "Made to measure",
+        "Medium",
+        "ML - 2Long",
+        "S",
+        "S - 1",
+        "Small",
+        "XL",
+        "XL - 4",
+        "XLarge",
+        "XXL",
+        "XXL - 5",
+        "XXLarge"
+      ]
+    },
+    {
+      "name": "Skin Color",
+      "values": [
+        "Blue/Black",
+        "Gold",
+        "Green",
+        "Grey",
+        "Lime",
+        "Pink",
+        "Teal"
+      ]
+    },
+    {
+      "name": "Stiffness",
+      "values": [
+        "H",
+        "M",
+        "MH",
+        "MS",
+        "S"
+      ]
+    },
+    {
+      "name": "Thickness",
+      "values": [
+        "10mm",
+        "2.5mm",
+        "2mm",
+        "3.5mm",
+        "3mm",
+        "4.5mm",
+        "4mm",
+        "5.5mm",
+        "5mm",
+        "6.5mm",
+        "6mm",
+        "7.5mm",
+        "7mm",
+        "8.5mm",
+        "8mm",
+        "9mm"
+      ]
+    }
+  ]
+}

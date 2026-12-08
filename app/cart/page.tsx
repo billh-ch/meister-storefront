@@ -1,5 +1,6 @@
 import { getTranslator } from '@/lib/i18n/server'
 import { getLocale } from '@/lib/i18n/server'
+import { translateOption } from '@/lib/i18n/options'
 import { translate } from '@/lib/i18n'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -33,7 +34,8 @@ export default async function CartPage() {
   const t = await getTranslator()
 
   const cart = await getCart()
-  const resolved = await resolveCartItems(cart, await getLocale())
+  const locale = await getLocale()
+  const resolved = await resolveCartItems(cart, locale)
   const hasPurchasableLines = resolved.lines.length > 0 && resolved.unavailableCount === 0 && resolved.lines.every((line) => line.purchasable)
 
   return (
@@ -115,7 +117,7 @@ export default async function CartPage() {
                         </Link>
                         {Object.keys(line.attributes).length > 0 && (
                           <p className="mt-1 text-xs text-[#999999]" style={{ fontFamily: MONO }}>
-                            {formatVariationLabel(line.attributes, ' · ', t)}
+                            {formatVariationLabel(line.attributes, ' · ', name => translateOption(locale, name), value => translateOption(locale, value))}
                           </p>
                         )}
                         <AddonLines addons={line.chosenAddons} className="mt-1 text-xs text-[#999999]" />

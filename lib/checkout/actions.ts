@@ -150,7 +150,7 @@ export async function createCheckoutSessionAction(
     return { error: t('Your cart is too large to pay for in one order. Please remove some items and try again.') }
   }
 
-  const lineItems = stripeProductLineItems(resolved.lines, t)
+  const lineItems = stripeProductLineItems(resolved.lines, t, locale)
 
   // Always shown, even when free (€0 pickup) — so the customer sees exactly
   // which delivery method they're getting on Stripe's hosted page and the

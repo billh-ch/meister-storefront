@@ -14,7 +14,7 @@ function lockerLines(order: EmailOrder): string[] {
 }
 
 function itemsHtml(order: EmailOrder, locale: Locale) {
-  const totals = orderTotals(order)
+  const totals = orderTotals(order, locale)
   const money = (value: number) => formatMoney(value, order.currency, locale)
   const rows = totals.lines.map(line => `<tr>
     <td style="padding:8px 0;border-bottom:1px solid ${c.line};vertical-align:top;color:${c.text};">${escapeHtml(`${line.quantity} × ${line.name}`)}${line.options.length ? `<br><span style="font-size:12px;color:${c.muted};">${escapeHtml(line.options.join(' · '))}</span>` : ''}</td>
@@ -74,7 +74,7 @@ export function buildOrderConfirmation(order: EmailOrder, locale: Locale): Built
     `<p style="margin:16px 0 0;color:${c.muted};font-size:12px;">${escapeHtml(contactLine(locale))}</p>`
   const text = [
     heading, '', intro, '', t('Order {number}', { number }), '',
-    ...orderTotals(order).lines.map(l => `${l.quantity} x ${l.name}${l.options.length ? ` (${l.options.join(', ')})` : ''}`), '',
+    ...orderTotals(order, locale).lines.map(l => `${l.quantity} x ${l.name}${l.options.length ? ` (${l.options.join(', ')})` : ''}`), '',
     ...totals.plain, '', `${delivery.title}:`, ...(delivery.method ? [delivery.method] : []), ...delivery.where, '', contactLine(locale),
   ].join('\n')
   return { subject: t('Order {number} confirmed — Meister & Meister Dive', { number }), html: layout({ locale, preheader: t('Thank you for your order.'), heading, subtitle: t('Order {number}', { number }), date: receiptDate(order.date_created_gmt || order.date_created), hero: heroImage(order), body }), text }
@@ -90,7 +90,7 @@ export function buildOrderCompleted(order: EmailOrder, locale: Locale): BuiltEma
   const intro = `${greeting(order, locale)} ${pickup ? t('your order {number} is ready to collect from our store.', { number }) : t('your order {number} has been dispatched.', { number })}`
   const trackingHtml = tracking.length ? section(t('Tracking'), tracking.map(entry =>
     `<p style="margin:0 0 4px;">${entry.carrier ? `<strong style="color:${c.text};">${escapeHtml(entry.carrier)}</strong> · ` : ''}${escapeHtml(t('Tracking number: {number}', { number: entry.number }))}</p>${entry.url ? button(entry.url, t('Track your parcel')) : ''}`).join('')) : ''
-  const itemLines = orderTotals(order).lines
+  const itemLines = orderTotals(order, locale).lines
   const body = paragraph(intro) + trackingHtml + delivery.html +
     section(t('Your items'), `<p style="margin:0;">${linesHtml(itemLines.map(l => `${l.quantity} × ${l.name}${l.options.length ? ` (${l.options.join(', ')})` : ''}`))}</p>`) +
     `<p style="margin:28px 0 0;text-align:center;font-size:16px;font-style:italic;color:${c.text};">${escapeHtml(t('Thank you for your purchase!'))}</p>` +
@@ -111,7 +111,7 @@ export function buildOrderCancelled(order: EmailOrder, locale: Locale): BuiltEma
   const heading = t('Your order has been cancelled')
   const intro = `${greeting(order, locale)} ${t('your order {number} has been cancelled.', { number })}`
   const refundNote = t('If you have already paid, we will refund you. You will receive a separate email when the refund is issued.')
-  const itemLines = orderTotals(order).lines.map(l => `${l.quantity} × ${l.name}${l.options.length ? ` (${l.options.join(', ')})` : ''}`)
+  const itemLines = orderTotals(order, locale).lines.map(l => `${l.quantity} × ${l.name}${l.options.length ? ` (${l.options.join(', ')})` : ''}`)
   const body = paragraph(intro) + section(t('Your items'), `<p style="margin:0;">${linesHtml(itemLines)}</p>`) +
     `<p style="margin:20px 0 0;color:${c.text};">${escapeHtml(refundNote)}</p>` +
     `<p style="margin:16px 0 0;color:${c.muted};font-size:12px;">${escapeHtml(contactLine(locale))}</p>`
@@ -155,7 +155,7 @@ export function buildCustomerCancelled(order: EmailOrder, locale: Locale, refund
   const intro = `${greeting(order, locale)} ${t('as you requested, your order {number} has been cancelled.', { number })}`
   const refunded = t("We've refunded {amount} to your original payment method.", { amount })
   const timing = t('Refunds usually appear on your statement within 5–10 business days, depending on your bank.')
-  const itemLines = orderTotals(order).lines.map(l => `${l.quantity} × ${l.name}${l.options.length ? ` (${l.options.join(', ')})` : ''}`)
+  const itemLines = orderTotals(order, locale).lines.map(l => `${l.quantity} × ${l.name}${l.options.length ? ` (${l.options.join(', ')})` : ''}`)
   const body = paragraph(intro) + paragraph(refunded) +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;"><tr>
       <td style="padding:10px 0;border-top:1px solid ${c.line};border-bottom:1px solid ${c.line};color:${c.text};font-weight:bold;">${escapeHtml(t('Refund amount'))}</td>

@@ -1,5 +1,6 @@
 'use client'
 import { useTranslation, useLocale } from '@/components/i18n/locale-provider'
+import { translateOption } from '@/lib/i18n/options'
 
 import Link from '@/components/i18n/localized-link'
 import Image from 'next/image'
@@ -134,7 +135,7 @@ export default function CartDrawer() {
                             )}
                             <div className="flex min-w-0 flex-1 flex-col gap-2 break-words">
                               <Link href={`/products/${line.slug}`} onClick={close} className="text-sm font-bold">{line.name}</Link>
-                              {Object.entries(line.attributes).map(([name, value]) => <p key={name} className="text-xs">{t(name)}: {value}</p>)}
+                              {Object.entries(line.attributes).map(([name, value]) => <p key={name} className="text-xs">{translateOption(locale, name)}: {translateOption(locale, value)}</p>)}
                               <AddonLines addons={line.chosenAddons} className="text-xs" />
                               <p className="text-sm">{formatPrice(line.unitPrice)} × {line.quantity}</p>
                               {line.checkoutIssue ? <p className="text-xs text-[#FF6B6B]">{t(line.checkoutIssue)}</p> : !line.purchasable && <p className="text-xs">{t("Out of stock")}</p>}
