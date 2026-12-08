@@ -1,4 +1,4 @@
-import { emailAssetBase, emailTheme as c, sellerIdentity } from './config'
+import { emailAssetBase, emailTheme as c, sellerIdentity, storefrontLink } from './config'
 import { translate, type Locale } from '@/lib/i18n'
 
 export const escapeHtml = (value: unknown) =>
@@ -52,7 +52,7 @@ export function layout(opts: {
       <p style="margin:0;">${escapeHtml(seller.legalName)}${seller.vatNumber ? ` · ${escapeHtml(t('VAT No. {vat}', { vat: seller.vatNumber }))}` : ''}<br>
       ${escapeHtml(seller.address)}<br>
       ${escapeHtml(seller.telephone)} · <a href="mailto:${escapeHtml(seller.email)}" style="color:${c.muted};">${escapeHtml(seller.email)}</a><br>
-      <a href="${escapeHtml(seller.privacyUrl)}" style="color:${c.muted};">${escapeHtml(t('Privacy policy'))}</a></p>
+      <a href="${escapeHtml(storefrontLink('/privacy', opts.locale))}" style="color:${c.muted};">${escapeHtml(t('Privacy policy'))}</a> · <a href="${escapeHtml(storefrontLink('/terms', opts.locale))}" style="color:${c.muted};">${escapeHtml(t('Terms of Sale'))}</a></p>
     </td></tr>`
   const hero = opts.hero ? `<tr><td align="center" style="padding:8px 28px 4px;"><img src="${escapeHtml(opts.hero.src)}" alt="${escapeHtml(opts.hero.alt)}" width="260" style="display:block;width:260px;max-width:100%;height:auto;border:0;"></td></tr>` : ''
   return `<!doctype html><html lang="${opts.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(opts.heading)}</title>

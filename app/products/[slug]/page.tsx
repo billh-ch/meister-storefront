@@ -13,6 +13,7 @@ import ProductSpecsTable from '@/components/product/product-specs-table'
 import AccordionItem from '@/components/product/accordion-item'
 import { getProductBySlug, getProducts } from '@/lib/woocommerce'
 import { shippingReturnsCopy } from '@/lib/mock-data'
+import Link from '@/components/i18n/localized-link'
 import { findCategory } from '@/lib/categories'
 import { canonicalProductUrl, getPublicSiteUrl } from '@/lib/seo/site'
 import { buildProductStructuredData, buildBreadcrumbStructuredData, serializeStructuredData } from '@/lib/seo/structured-data'
@@ -178,6 +179,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <p>{t(section.body)}</p>
                   </div>
                 ))}
+                <p data-legal-links>
+                  <Link href="/shipping">{t("Shipping")}</Link>{' · '}<Link href="/returns">{t("Returns")}</Link>{' · '}<Link href="/terms">{t("Terms of Sale")}</Link>
+                </p>
               </div>
             </AccordionItem>
           </div>

@@ -33,7 +33,7 @@ test('identity schema uses the published Meister business contact and postal add
  assert.deepEqual(org.address,{'@type':'PostalAddress',streetAddress:'Leoforos Athinon 387',addressLocality:'Egaleo',postalCode:'12243',addressCountry:'GR'})
  const contact=helpers.pageMarkdown(helpers.informationPages['/contact']);const privacy=helpers.pageMarkdown(helpers.informationPages['/privacy'])
  assert.match(contact,/info@dive-meister\.com/);assert.match(contact,/12243/);assert.doesNotMatch(contact,/awaiting confirmation/i)
- assert.match(privacy,/23876-2/);assert.match(privacy,/mm_cart/);assert.match(privacy,/info@dive-meister\.com/)
+ assert.match(privacy,/MEISTER DIVING Ε\.Ε\./);assert.match(privacy,/802717727/);assert.match(privacy,/\| mm_cart \|/);assert.match(privacy,/info@dive-meister\.com/)
 })
 test('homepage server copy is substantial and category filtering preserves every displayed Meister product',()=>{
  assert.ok(helpers.HOME_PARAGRAPHS.join(' ').length>=1200)

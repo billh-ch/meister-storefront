@@ -7,6 +7,7 @@ import AddressFields from '@/components/address-fields'
 import DeliveryMethods from '@/components/checkout/delivery-methods'
 import OrderSummary from '@/components/checkout/order-summary'
 import CouponControl from '@/components/checkout/coupon-control'
+import Link from '@/components/i18n/localized-link'
 import type { AddressInput } from '@/lib/address/schema'
 import { addressFromFormData } from '@/lib/address/form-data'
 import type { ResolvedCartLine } from '@/lib/cart/resolve'
@@ -295,6 +296,12 @@ export default function CheckoutForm({
         >
           {isRedirecting ? t("Redirecting to Stripe…") : isPending ? t("Preparing payment…") : t("Continue to payment")}
         </button>
+        <p data-checkout-terms className="text-[11px] leading-5 text-[#999999]" style={{ fontFamily: MONO }}>
+          {t("By continuing to payment you accept our Terms of Sale. You can withdraw within 14 days of receiving your order, as explained in our Returns policy.")}
+          {' '}<Link href="/terms" target="_blank" className="underline hover:text-[#FFD700]">{t("Terms of Sale")}</Link>
+          {' · '}<Link href="/returns" target="_blank" className="underline hover:text-[#FFD700]">{t("Returns")}</Link>
+          {' · '}<Link href="/privacy" target="_blank" className="underline hover:text-[#FFD700]">{t("Privacy Policy")}</Link>
+        </p>
         </div>
       </form>
   )
