@@ -47,6 +47,13 @@ const cascadiaMono = Cascadia_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   return {
   metadataBase: getPublicSiteUrl(),
+  // The SVG switches black/white with the browser's light/dark theme. The ICO
+  // (black) is the fallback for browsers without SVG favicons; it is declared
+  // 32x32, not "any", so Chrome prefers the SVG.
+  icons: {
+    icon: [{ url: '/favicon.ico', sizes: '32x32' }, { url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
   ...buildPageMetadata({
     title: 'Meister — Freediving & Spearfishing Equipment',
     description: 'Explore freediving and spearfishing equipment at Meister: fins, wetsuits, spearguns and diving accessories. Browse product specifications and available options.',
