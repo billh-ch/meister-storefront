@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useLocale } from './locale-provider'
 import { localeSwitchPath } from '@/lib/i18n/navigation'
+import Flag from './flag'
 
 const languages = [
   { locale: 'en', name: 'English', label: 'Switch language to English' },
@@ -61,7 +62,7 @@ export default function LanguageSwitch() {
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
           <circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" />
         </svg>
-        <span>{locale.toUpperCase()}</span>
+        <Flag locale={locale === 'el' ? 'el' : 'en'} />
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"
           className={open ? 'rotate-180' : undefined}><path d="m4 6 4 4 4-4" /></svg>
       </button>
@@ -79,7 +80,7 @@ export default function LanguageSwitch() {
               try { localStorage.setItem('meister_locale', language.locale) } catch { /* Storage can be disabled. */ }
               setOpen(false)
             }}>
-            <span>{language.name}</span>
+            <span className="flex items-center gap-2.5"><Flag locale={language.locale} /><span>{language.name}</span></span>
             {locale === language.locale && <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m3 8 3 3 7-7" /></svg>}
           </a>
         ))}
