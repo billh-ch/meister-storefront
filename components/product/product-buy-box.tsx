@@ -180,6 +180,15 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
   const showRange = !activeVariant && range !== null
 
   const stock = describeStock(stockStatus, activeVariant ? null : product.stockQuantity)
+  // BOX NOW: the chosen variation decides; before a choice, the product
+  // (or every variation) does, and a mix gets a softer note.
+  const boxNowNote = activeVariant
+    ? (activeVariant.noBoxNow ? 'Not available for BOX NOW lockers.' : '')
+    : product.noBoxNow || (product.variants.length > 0 && product.variants.every((variant) => variant.noBoxNow))
+      ? 'Not available for BOX NOW lockers.'
+      : product.variants.some((variant) => variant.noBoxNow)
+        ? "Some options of this product can't be sent to BOX NOW lockers."
+        : ''
   const isPurchasable = stockStatus !== 'outofstock'
   // A variable product isn't ready to add until every variation axis is chosen.
   // Same condition the handleAddToCart guard uses (the `unchosen` check); empty
@@ -368,6 +377,12 @@ export default function ProductBuyBox({ product }: ProductBuyBoxProps) {
             />
             {stock.label.startsWith('ONLY ') ? t('ONLY {count} LEFT', { count: product.stockQuantity ?? 0 }) : t(stock.label)}
           </p>
+
+          {boxNowNote && (
+            <p className="text-xs text-[#CCCCCC]" style={{ fontFamily: MONO }} data-box-now-note>
+              {t(boxNowNote)}
+            </p>
+          )}
 
           {product.shortDescriptionHtml && (
             <div

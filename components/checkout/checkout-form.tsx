@@ -18,6 +18,7 @@ import CheckoutCartIssues from './cart-issues'
 import BoxNowLockerPicker from './box-now-locker-picker'
 import { type BoxNowLocker } from '@/lib/checkout/box-now'
 import { deliveryKind } from '@/lib/checkout/delivery-kind'
+import { isMethodSelectable } from '@/lib/checkout/box-now-restriction'
 import PickupInfo from './pickup-info'
 
 const MONO = 'var(--font-space-mono), monospace'
@@ -41,8 +42,9 @@ interface CheckoutFormProps {
  *  defaults straight to pickup when a courier exists — most shoppers expect
  *  delivery to their address unless they deliberately choose otherwise. */
 function pickDefaultMethodId(methods: ShippingMethod[]): string {
-  const courier = methods.find((method) => !method.isPickup)
-  return (courier ?? methods[0])?.id ?? ''
+  const usable = methods.filter(isMethodSelectable)
+  const courier = usable.find((method) => !method.isPickup)
+  return (courier ?? usable[0])?.id ?? ''
 }
 
 export default function CheckoutForm({
@@ -130,7 +132,7 @@ export default function CheckoutForm({
           const nextMethods = next.status === 'ready' ? next.methods : []
           // Keep the current pick if it's still offered for the new country;
           // otherwise use the first configured delivery method.
-          const nextMethodId = nextMethods.some(method => method.id === previousMethodId) ? previousMethodId : pickDefaultMethodId(nextMethods)
+          const nextMethodId = nextMethods.some(method => method.id === previousMethodId && isMethodSelectable(method)) ? previousMethodId : pickDefaultMethodId(nextMethods)
           preferredMethodId.current = nextMethodId
           setSelectedMethodId(nextMethodId)
           const nextMethod = nextMethods.find(method => method.id === nextMethodId)
@@ -167,7 +169,7 @@ export default function CheckoutForm({
     }
   }
 
-  const selectedMethod = methods.find((method) => method.id === selectedMethodId)
+  const selectedMethod = methods.find((method) => method.id === selectedMethodId && isMethodSelectable(method))
   const deliveryReady = !shippingPending && quote.status === 'ready' && !!selectedMethod
   // What the chosen method needs besides contact details (address / locker / nothing).
   const kind = deliveryKind(country, selectedMethod)

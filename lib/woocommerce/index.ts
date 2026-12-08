@@ -150,6 +150,9 @@ export interface ShippingMethod {
   /** The same rate before VAT, as WooCommerce stores it (order shipping line). */
   netCost: number
   isPickup: boolean
+  /** Set when this method can't be used for the cart (BOX NOW with items
+   *  that don't fit a locker): the names of those items. Shown disabled. */
+  blockedBy?: string[]
 }
 
 export interface ShippingCartItem {
