@@ -30,7 +30,7 @@ test('identity schema uses the published Meister business contact and postal add
  assert.equal(org.name,'Meister');assert.equal(org.url,'https://meister-storefront.vercel.app/')
  assert.equal(org.contactPoint['@type'],'ContactPoint');assert.equal(org.contactPoint.contactType,'customer service')
  assert.equal(org.contactPoint.email,'info@dive-meister.com');assert.equal(org.contactPoint.telephone,'+302105317549')
- assert.deepEqual(org.address,{'@type':'PostalAddress',streetAddress:'Leoforos Athinon 387',addressLocality:'Aigaleo',postalCode:'12243',addressCountry:'GR'})
+ assert.deepEqual(org.address,{'@type':'PostalAddress',streetAddress:'Leoforos Athinon 387',addressLocality:'Egaleo',postalCode:'12243',addressCountry:'GR'})
  const contact=helpers.pageMarkdown(helpers.informationPages['/contact']);const privacy=helpers.pageMarkdown(helpers.informationPages['/privacy'])
  assert.match(contact,/info@dive-meister\.com/);assert.match(contact,/12243/);assert.doesNotMatch(contact,/awaiting confirmation/i)
  assert.match(privacy,/23876-2/);assert.match(privacy,/mm_cart/);assert.match(privacy,/info@dive-meister\.com/)

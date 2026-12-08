@@ -27,6 +27,8 @@ WooCommerce's own customer emails are not in use (the Pi sends none), so there a
    - Secret: a long random string; set the same value in Vercel as `WC_ORDER_WEBHOOK_SECRET`.
    Redeploy after changing variables.
 
+   **If the "completed" email never arrives** (and nothing appears in Resend), the secret is the usual cause: a webhook signed with a different secret is rejected (401) without a log line. Check WooCommerce → Status → Logs → `webhooks-delivery` for the response code. Vercel can't show a saved secret again, so if you don't have it, generate a new one (`openssl rand -hex 32`), put it in **both** the webhook and `WC_ORDER_WEBHOOK_SECRET`, and redeploy. Test by setting the order back to Processing, then Completed.
+
 Without `RESEND_API_KEY` nothing is sent and nothing breaks.
 
 ## Refunds, cancellations and the welcome gift

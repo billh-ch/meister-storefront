@@ -286,7 +286,7 @@ export const homepageFaqs = [
   },
   {
     q: 'Who makes this gear, and is it genuine?',
-    a: 'Meister designs and makes its own fins, blades, wetsuits and much of the equipment you see here, built and tested by freedivers and spearos. We also stock select gear from trusted brands such as Mares, C4 and Pathos where they do it best. Everything on the site is genuine and officially sourced, shipped from our store in Aigaleo, Athens.',
+    a: 'Meister designs and makes its own fins, blades, wetsuits and much of the equipment you see here, built and tested by freedivers and spearos. We also stock select gear from trusted brands such as Mares, C4 and Pathos where they do it best. Everything on the site is genuine and officially sourced, shipped from our store in Egaleo, Athens.',
   },
 ] as const
 

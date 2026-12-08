@@ -95,7 +95,7 @@ capability. A plain GET is not an MCP initialization handshake.
 ## Owner decisions and follow-up
 
 1. Business details currently use info@dive-meister.com, +30 210 5317549 and
-   Leoforos Athinon 387, Aigaleo 12243, Greece. The owner authorized sourcing
+   Leoforos Athinon 387, Egaleo 12243, Greece. The owner authorized sourcing
    dive-meister.gr; that domain returned 403. The accessible dive-meister.com
    explicitly identifies dive-meister.gr in its footer and policies, supplying
    the corroborating first-party source. Keep these details current in

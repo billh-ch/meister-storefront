@@ -20,7 +20,7 @@ export const informationPages: Record<string, InformationPage> = {
   },
   '/contact': {
     audience: 'customer',
-    title: 'Contact Meister', description: 'Meister customer service email, telephone and store address in Aigaleo, Greece.',
+    title: 'Contact Meister', description: 'Meister customer service email, telephone and store address in Egaleo, Greece.',
     sections: [{ heading: 'Customer service and store address', paragraphs: [
       `Email Meister at ${BUSINESS_CONTACT.email} or call ${BUSINESS_CONTACT.displayTelephone}. The store address is ${BUSINESS_CONTACT.streetAddress}, ${BUSINESS_CONTACT.addressLocality} ${BUSINESS_CONTACT.postalCode}, Greece (Λεωφ. Αθηνών 387, Αιγάλεω). These business details are published by the Meister store at ${BUSINESS_CONTACT.source}, which also identifies dive-meister.gr. Contact the store directly to confirm current opening hours before travelling.`,
       'For a product question, include the product name and page link, the size or variation you are considering, and the relevant specification. For an existing order, provide your order reference by email or telephone. Do not send payment card details, passwords or account cookies. This page does not provide a support form; adding a product to the cart or starting checkout does not submit a support request.',
