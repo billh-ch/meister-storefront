@@ -16,7 +16,7 @@ export const seoGreek: Record<string, string> = {
   'About Meister — Freediving & Spearfishing Equipment': 'Σχετικά με τη Meister — Εξοπλισμός Ελεύθερης Κατάδυσης & Ψαροτούφεκου',
   'Learn about the Meister equipment storefront and how to browse product information.': 'Γνωρίστε το κατάστημα εξοπλισμού Meister και μάθετε πώς να βρίσκετε πληροφορίες προϊόντων.',
   'Contact Meister': 'Επικοινωνία με τη Meister',
-  'Meister customer service email, telephone and store address in Aigaleo, Greece.': 'Email και τηλέφωνο εξυπηρέτησης πελατών Meister και διεύθυνση καταστήματος στο Αιγάλεω.',
+  'Meister customer service email, telephone and store address in Egaleo, Greece.': 'Email και τηλέφωνο εξυπηρέτησης πελατών Meister και διεύθυνση καταστήματος στο Αιγάλεω.',
   'Meister Privacy Information': 'Πληροφορίες Απορρήτου Meister',
   'Meister privacy contacts, published business data-use information and storefront cookie and checkout details.': 'Επικοινωνία για θέματα απορρήτου, δημοσιευμένες πληροφορίες χρήσης δεδομένων και στοιχεία για cookies και ολοκλήρωση αγορών στη Meister.',
   'Search — Meister': 'Αναζήτηση — Meister',

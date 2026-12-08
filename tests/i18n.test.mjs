@@ -69,7 +69,7 @@ test('Greek account enforces authentication and preserves safe localized redirec
   assert.equal(signedIn.headers.get('x-middleware-request-x-meister-locale'), 'el')
 })
 test('Greek SEO canonical/hreflang retains catalog names and excludes private alternates', async () => {
-  const metadata = buildPageMetadata({ title: 'Contact Meister', description: 'Meister customer service email, telephone and store address in Aigaleo, Greece.', path: '/contact', locale: 'el' }, production)
+  const metadata = buildPageMetadata({ title: 'Contact Meister', description: 'Meister customer service email, telephone and store address in Egaleo, Greece.', path: '/contact', locale: 'el' }, production)
   assert.equal(metadata.title, 'Επικοινωνία με τη Meister')
   assert.equal(metadata.alternates.canonical, `${site}/el/contact`)
   assert.deepEqual(metadata.alternates.languages, { en: `${site}/contact`, el: `${site}/el/contact`, 'x-default': `${site}/contact` })
