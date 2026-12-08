@@ -77,38 +77,27 @@ export const legalPages: Record<'/shipping' | '/returns' | '/terms' | '/privacy'
       {
         heading: ['Courier to your address', 'Courier στη διεύθυνσή σας'],
         paragraphs: [[
-          'All prices include VAT. The delivery charge for your order is calculated from its total weight and shown at checkout before you pay.',
-          'Όλες οι τιμές περιλαμβάνουν ΦΠΑ. Το κόστος αποστολής υπολογίζεται από το συνολικό βάρος της παραγγελίας και εμφανίζεται στο ταμείο πριν πληρώσετε.',
+          'All prices include VAT. The delivery charge is calculated from the total shipping weight of your order, including packaging, and shown at checkout before you pay. Every started kilogram above the included weight counts as a full kilogram: for example, a 4.2 kg parcel to Greece costs €4.50.',
+          'Όλες οι τιμές περιλαμβάνουν ΦΠΑ. Το κόστος αποστολής υπολογίζεται από το συνολικό βάρος αποστολής της παραγγελίας, μαζί με τη συσκευασία, και εμφανίζεται στο ταμείο πριν πληρώσετε. Κάθε κιλό που ξεκινά πάνω από το βάρος που περιλαμβάνεται χρεώνεται ως ολόκληρο: για παράδειγμα, ένα δέμα 4,2 kg για την Ελλάδα κοστίζει 4,50 €.',
         ]],
         table: {
           head: [['Destination', 'Προορισμός'], ['Price', 'Κόστος']],
           rows: [
-            [['Greece', 'Ελλάδα'], ['€3 up to 4 kg, plus €1.50 for each additional kg', '3 € έως 4 kg, και 1,50 € για κάθε επιπλέον κιλό']],
-            [['Cyprus', 'Κύπρος'], ['€15 up to 2 kg, plus €5.50 for each additional kg', '15 € έως 2 kg, και 5,50 € για κάθε επιπλέον κιλό']],
+            [['Greece', 'Ελλάδα'], ['€3 up to 4 kg, plus €1.50 for each started kg above that', '3 € έως 4 kg, και 1,50 € για κάθε επιπλέον κιλό ή μέρος του']],
+            [['Cyprus', 'Κύπρος'], ['€15 up to 2 kg, plus €5.50 for each started kg above that', '15 € έως 2 kg, και 5,50 € για κάθε επιπλέον κιλό ή μέρος του']],
           ],
         },
       },
       {
         heading: ['BOX NOW lockers', 'Θυρίδες BOX NOW'],
         paragraphs: [[
-          'Collect your parcel from a BOX NOW locker of your choice, at any time. The price depends on the locker size your parcel needs:',
-          'Παραλάβετε το δέμα σας από θυρίδα BOX NOW της επιλογής σας, όποια ώρα θέλετε. Το κόστος εξαρτάται από το μέγεθος θυρίδας που χρειάζεται το δέμα:',
+          'Collect your parcel from a BOX NOW locker of your choice in Greece, at any time, for €3 including VAT.',
+          'Παραλάβετε το δέμα σας από θυρίδα BOX NOW της επιλογής σας στην Ελλάδα, όποια ώρα θέλετε, με 3 € μαζί με ΦΠΑ.',
         ]],
-        table: {
-          head: [['Locker size (height × width × depth)', 'Μέγεθος θυρίδας (ύψος × πλάτος × βάθος)'], ['Mainland Greece', 'Ηπειρωτική Ελλάδα'], ['Greek islands', 'Νησιά']],
-          rows: [
-            [['Small (8 × 45 × 60 cm)', 'Μικρό (8 × 45 × 60 cm)'], '€3', '€4'],
-            [['Medium (17 × 45 × 60 cm)', 'Μεσαίο (17 × 45 × 60 cm)'], '€4', '€5'],
-            [['Large (36 × 45 × 60 cm)', 'Μεγάλο (36 × 45 × 60 cm)'], '€8', '€9'],
-          ],
-        },
-        notes: [
-          ['BOX NOW to Cyprus: from €7, for parcels up to 4 kg.', 'BOX NOW προς Κύπρο: από 7 €, για δέματα έως 4 kg.'],
-          [
-            'Some products, such as long fins and spearguns, do not fit in a locker. If your cart contains one, BOX NOW is not offered at checkout and the product page tells you so.',
-            'Ορισμένα προϊόντα, όπως τα μακριά πέδιλα και τα ψαροτούφεκα, δεν χωρούν σε θυρίδα. Αν το καλάθι σας περιέχει τέτοιο προϊόν, η επιλογή BOX NOW δεν προσφέρεται στο ταμείο και αναφέρεται στη σελίδα του προϊόντος.',
-          ],
-        ],
+        notes: [[
+          'Products too large for a locker, such as long fins and spearguns, cannot go by BOX NOW. If your cart contains one, BOX NOW is not offered at checkout and the product page tells you so.',
+          'Προϊόντα που δεν χωρούν σε θυρίδα, όπως τα μακριά πέδιλα και τα ψαροτούφεκα, δεν αποστέλλονται με BOX NOW. Αν το καλάθι σας περιέχει τέτοιο προϊόν, η επιλογή BOX NOW δεν προσφέρεται στο ταμείο και αναφέρεται στη σελίδα του προϊόντος.',
+        ]],
       },
       {
         heading: ['Free pickup from our store', 'Δωρεάν παραλαβή από το κατάστημα'],

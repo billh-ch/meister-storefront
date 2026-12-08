@@ -254,7 +254,7 @@ export const trustItems: readonly TrustItem[] = [
 export const shippingReturnsCopy = [
   {
     headline: 'Delivery',
-    body: 'In-stock orders are dispatched within 1 working day. Courier delivery in Greece costs €3 up to 4 kg (+€1.50 per extra kg) and usually takes 1–3 working days, or 2–5 to the islands. BOX NOW lockers and free store pickup are also available, and we ship to Cyprus. The exact charge is shown at checkout; see the Shipping page for details.',
+    body: 'In-stock orders are dispatched within 1 working day. Courier delivery in Greece costs €3 up to 4 kg (+€1.50 for each started kg above that) and usually takes 1–3 working days, or 2–5 to the islands. BOX NOW lockers (€3) and free store pickup are also available, and we ship to Cyprus. The exact charge is shown at checkout; see the Shipping page for details.',
   },
   {
     headline: 'Returns',
@@ -282,7 +282,7 @@ export const homepageFaqs = [
   },
   {
     q: 'How much is shipping and how fast will it arrive?',
-    a: 'In-stock orders are dispatched within 1 working day. Courier delivery in Greece costs €3 up to 4 kg (+€1.50 per extra kg) and usually takes 1–3 working days, or 2–5 to the islands. BOX NOW lockers start at €3, store pickup in Egaleo is free, and we also ship to Cyprus. The exact charge is shown at checkout before you pay.',
+    a: 'In-stock orders are dispatched within 1 working day. Courier delivery in Greece costs €3 up to 4 kg (+€1.50 for each started kg above that) and usually takes 1–3 working days, or 2–5 to the islands. BOX NOW lockers cost €3, store pickup in Egaleo is free, and we also ship to Cyprus. The exact charge is shown at checkout before you pay.',
   },
   {
     q: 'Who makes this gear, and is it genuine?',

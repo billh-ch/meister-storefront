@@ -47,6 +47,8 @@ export interface WcVariation {
   image?: WcImage
   attributes: WcVariationAttribute[]
   /** '' or the parent's class when the variation is "Same as parent". */
+  /** Boxed size; WooCommerce reports the parent's when the variation has none. */
+  dimensions?: WcDimensions
   shipping_class?: string
 }
 

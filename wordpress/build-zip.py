@@ -14,6 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 PLUGINS = {
     'meister-product-translations': {'version': '1.0.0', 'php_files': 7},
     'meister-product-addons': {'version': '1.0.0', 'php_files': 5},
+    'meister-shipping': {'version': '1.0.0', 'php_files': 5},
 }
 
 def build(output, plugin='meister-product-translations'):

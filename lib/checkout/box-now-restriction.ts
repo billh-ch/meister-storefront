@@ -1,18 +1,40 @@
 /**
- * Products that don't fit a BOX NOW locker (long fins, guns, long bags) carry
- * the WooCommerce shipping class `no-box-now`. A cart with any of them can't
- * use BOX NOW: checkout shows the method disabled with the items named, and
- * the server refuses it. See docs/guides/box-now-restrictions.md.
+ * Products that don't fit a BOX NOW locker (long fins, guns, long bags) can't
+ * use BOX NOW: either their boxed dimensions are too large for the biggest
+ * locker, or they carry the WooCommerce shipping class `no-box-now` (manual
+ * override). Checkout shows the method disabled with the items named, and the
+ * server refuses it. See docs/guides/box-now-restrictions.md.
  */
 import { BOX_NOW_METHOD_ID } from './box-now'
 
 export const NO_BOX_NOW_SHIPPING_CLASS = 'no-box-now'
 
+/** Inner size of the largest BOX NOW locker in cm (every size has a 45 × 60 floor).
+ *  Same rule as the WordPress plugin `wordpress/meister-shipping` (MSH_Core::fits_locker). */
+export const BOX_NOW_LOCKER_CM = { height: 36, width: 45, depth: 60 } as const
+
+export interface BoxedDimensions { length?: string; width?: string; height?: string }
+
+/** All three boxed dimensions as positive numbers (WooCommerce stores cm), or null. */
+export function completeDimensions(dims?: BoxedDimensions | null): [number, number, number] | null {
+  const values = [dims?.length, dims?.width, dims?.height].map(value => Number(value))
+  return values.every(value => Number.isFinite(value) && value > 0) ? values as [number, number, number] : null
+}
+
+/** True only when the boxed item can't lie on its smallest side in the largest
+ *  locker. Unknown dimensions don't block (the plugin books those as Large). */
+export function exceedsBoxNowLocker(dims?: BoxedDimensions | null): boolean {
+  const values = completeDimensions(dims)
+  if (!values) return false
+  const [small, middle, large] = [...values].sort((a, b) => a - b)
+  return small > BOX_NOW_LOCKER_CM.height || middle > BOX_NOW_LOCKER_CM.width || large > BOX_NOW_LOCKER_CM.depth
+}
+
 /** A variation set to "Same as parent" reports no class of its own (or the
  *  parent's): either way it follows the parent product. */
-export function blocksBoxNow(productClass?: string | null, variationClass?: string | null): boolean {
+export function blocksBoxNow(productClass?: string | null, variationClass?: string | null, dims?: BoxedDimensions | null): boolean {
   const own = variationClass?.trim()
-  return (own || productClass?.trim() || '') === NO_BOX_NOW_SHIPPING_CLASS
+  return (own || productClass?.trim() || '') === NO_BOX_NOW_SHIPPING_CLASS || exceedsBoxNowLocker(dims)
 }
 
 /** Unique names of the cart lines that rule BOX NOW out, in cart order. */
