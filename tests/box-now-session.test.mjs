@@ -165,3 +165,11 @@ test('contact details are required for every method', async () => fixture('local
   }
   assert.equal(state.sessions.length, 0)
 }))
+test('BOX NOW marked unavailable for the cart (items too big for a locker) cannot create a payment session', async () => fixture('box_now_delivery', async (state, request) => {
+  globalThis.boxNowSessionFixture.quote.methods[0].blockedBy = ['Fixture fins']
+  const result = await (await POST(request({ id: '3' }))).json()
+  assert.match(result.error, /BOX NOW is not available for this order/)
+  assert.equal(result.refreshShipping, true)
+  assert.equal(state.lookups, 0, 'refused before any locker lookup')
+  assert.equal(state.sessions.length, 0)
+}))

@@ -44,6 +44,8 @@ export interface ResolvedCartLine {
   /** Currently discounted by WooCommerce — lets coupons honour "exclude sale items". */
   onSale: boolean
   purchasable: boolean
+  /** Doesn't fit a BOX NOW locker (`lib/checkout/box-now-restriction.ts`). */
+  noBoxNow: boolean
 }
 
 export interface ResolvedCart {
@@ -114,6 +116,7 @@ export async function resolveCartItems(cart: CartItem[], locale: string = 'en'):
       onSale: variant?.onSale ?? product.onSale,
       checkoutIssue: issue,
       purchasable: !issue && stockStatus !== 'outofstock',
+      noBoxNow: variant ? variant.noBoxNow ?? false : product.noBoxNow ?? false,
     })
   }
 

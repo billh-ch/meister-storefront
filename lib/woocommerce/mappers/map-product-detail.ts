@@ -15,6 +15,7 @@ import { mapCategorySlug } from './category-map'
 import { hasPriceRange } from './has-price-range'
 import { resolveImageUrl } from './resolve-image-url'
 import { toStockStatus } from './stock-status'
+import { blocksBoxNow } from '@/lib/checkout/box-now-restriction'
 
 /**
  * Kept separate from `map-product.ts` on purpose: the listing mapper runs
@@ -27,7 +28,7 @@ function toNumber(raw: string): number {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
-function mapVariant(variation: WcVariation): ProductVariant {
+function mapVariant(variation: WcVariation, parentClass?: string): ProductVariant {
   const price = toNumber(variation.price)
 
   return {
@@ -48,6 +49,7 @@ function mapVariant(variation: WcVariation): ProductVariant {
     attributes: Object.fromEntries(
       variation.attributes.map((attribute) => [attribute.name, attribute.option]),
     ),
+    noBoxNow: blocksBoxNow(parentClass, variation.shipping_class),
   }
 }
 
@@ -152,10 +154,11 @@ export function mapProductDetail(
     onSale: wc.on_sale,
     priceFrom: derivePriceFrom(wc, variations),
     attributes: mapAttributes(wc),
-    variants: variations.map(mapVariant),
+    variants: variations.map((variation) => mapVariant(variation, wc.shipping_class)),
     weight: wc.weight ?? '',
     dimensions: wc.dimensions ?? { length: '', width: '', height: '' },
     addons: mapAddons(wc, locale),
+    noBoxNow: blocksBoxNow(wc.shipping_class),
   }
 }
 

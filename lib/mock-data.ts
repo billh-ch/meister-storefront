@@ -75,6 +75,8 @@ export interface ProductVariant {
   image: string | null
   /** e.g. `{ "Μέγεθος": "L" }`. Empty when the WP variation data is incomplete. */
   attributes: Record<string, string>
+  /** Can't be sent with BOX NOW (`no-box-now` shipping class, own or inherited). */
+  noBoxNow?: boolean
 }
 
 export interface ProductDetail extends Product {
@@ -92,6 +94,8 @@ export interface ProductDetail extends Product {
   /** Paid extras (`lib/addons`), already validated and localized. Display
    *  only: the cart stores ids and every price is re-resolved server-side. */
   addons?: AddonGroupView[]
+  /** The product's shipping class is `no-box-now`. Variants carry their own flag. */
+  noBoxNow?: boolean
 }
 
 /* ----------------------------------------------------------------

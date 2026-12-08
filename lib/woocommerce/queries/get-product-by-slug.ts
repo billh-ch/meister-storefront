@@ -25,6 +25,8 @@ export interface WcProductDetail extends WcProduct {
   attributes: WcAttribute[]
   weight: string
   dimensions: WcDimensions
+  /** Shipping class slug ('' when none). `no-box-now` rules out BOX NOW. */
+  shipping_class?: string
 }
 
 export interface WcVariationAttribute {
@@ -44,6 +46,8 @@ export interface WcVariation {
   stock_status: string
   image?: WcImage
   attributes: WcVariationAttribute[]
+  /** '' or the parent's class when the variation is "Same as parent". */
+  shipping_class?: string
 }
 
 /** ISR window for product details — matches the strategy noted in mock-data.ts. */

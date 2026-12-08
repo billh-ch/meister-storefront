@@ -2,6 +2,7 @@ import type { ResolvedCart } from '@/lib/cart/resolve'
 import { getShippingMethods } from '@/lib/woocommerce'
 import { ShippingRateError } from '@/lib/woocommerce/queries/get-shipping-rates'
 import type { ShippingAddressInput } from '@/lib/address/schema'
+import { applyBoxNowRestriction, boxNowBlockingItems } from './box-now-restriction'
 import { checkoutCartSignature, checkoutCartIssues, type ShippingQuote } from './model'
 
 export async function quoteResolvedCart(cart: ResolvedCart, address: ShippingAddressInput): Promise<ShippingQuote> {
@@ -14,7 +15,7 @@ export async function quoteResolvedCart(cart: ResolvedCart, address: ShippingAdd
       productId: line.resolvedVariationId ?? line.productId,
       quantity: line.quantity, attributes: line.attributes,
     })), address)
-    return { status: 'ready', methods, cartSignature: checkoutCartSignature(cart.lines) }
+    return { status: 'ready', methods: applyBoxNowRestriction(methods, boxNowBlockingItems(cart.lines)), cartSignature: checkoutCartSignature(cart.lines) }
   } catch (error) {
     // Keep diagnostics useful without logging addresses, session tokens, or
     // raw plugin responses. Upstream rejects a cart line separately from an

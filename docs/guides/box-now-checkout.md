@@ -16,6 +16,10 @@ Shipping availability and prices still come from the existing WooCommerce
 shipping zones. This feature neither enables a method that WooCommerce has
 disabled nor overrides product/zone shipping restrictions.
 
+Products that don't fit a locker carry the shipping class `no-box-now`; a cart
+with any of them shows BOX NOW disabled and the server refuses it. See
+`docs/guides/box-now-restrictions.md`.
+
 ## Payment and order handoff
 
 The browser accepts locker messages only from the displayed iframe's window

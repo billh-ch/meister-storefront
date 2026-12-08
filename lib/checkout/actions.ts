@@ -17,6 +17,7 @@ import { quoteResolvedCart } from './shipping'
 import { getShippingQuote } from './get-shipping-quote'
 import { checkoutCartSignature, normalizeShippingAddress } from './model'
 import { deliveryKind } from './delivery-kind'
+import { isMethodSelectable } from './box-now-restriction'
 import { lockerToStripeMetadata, type BoxNowLocker, type BoxNowLockerSelection } from './box-now'
 import { resolveCheckoutLocker } from './get-box-now-locker'
 import { validateCoupon } from '@/lib/coupons/validate'
@@ -104,6 +105,11 @@ export async function createCheckoutSessionAction(
   const method = quote.methods.find((candidate) => candidate.id === deliveryMethodId)
   if (!method) {
     return { error: t('Please choose a delivery method.'), refreshShipping: true }
+  }
+  // BOX NOW with items that don't fit a locker: the form shows it disabled,
+  // so only a stale tab or a forged request gets here.
+  if (!isMethodSelectable(method)) {
+    return { error: t('BOX NOW is not available for this order. Please choose another delivery method.'), refreshShipping: true }
   }
   // The method decides what else is required. Pickup and BOX NOW need no
   // street address; home delivery does, checked here rather than trusted
