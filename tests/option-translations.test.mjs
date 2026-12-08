@@ -42,7 +42,7 @@ test('cart and checkout labels translate names and values, but only for display'
   assert.equal(formatVariationLabel(attributes), 'Skin Color: Teal · Stiffness: MS · Foot Pocket: No foot pocket')
   assert.equal(
     formatVariationLabel(attributes, ' · ', n => translateOption('el', n), v => translateOption('el', v)),
-    'Χρώμα επιφάνειας: Πετρόλ · Σκληρότητα: MS · Πέδιλο: Χωρίς πέδιλο',
+    'Χρώμα επιφάνειας: Πετρόλ · Σκληρότητα: MS · Πέλμα: Χωρίς πέλμα',
   )
   assert.deepEqual(attributes, { 'Skin Color': 'Teal', Stiffness: 'MS', 'Foot Pocket': 'No foot pocket' }, 'the selection itself is untouched')
 })

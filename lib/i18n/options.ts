@@ -15,7 +15,7 @@ export const optionGreek: Record<string, string> = {
   // Option names
   'Belt Color': 'Χρώμα ζώνης',
   'Color': 'Χρώμα',
-  'Foot Pocket': 'Πέδιλο',
+  'Foot Pocket': 'Πέλμα',
   'Length': 'Μήκος',
   'Logo Color': 'Χρώμα λογότυπου',
   'Nerve Stiffness': 'Σκληρότητα νεύρων',
@@ -54,7 +54,7 @@ export const optionGreek: Record<string, string> = {
   'Hard Nerves': 'Σκληρά νεύρα',
   'Soft Nerves': 'Μαλακά νεύρα',
   'Made to measure': 'Επί μέτρω',
-  'No foot pocket': 'Χωρίς πέδιλο',
+  'No foot pocket': 'Χωρίς πέλμα',
 }
 
 /** An option name or value in the shopper's language; unknown text is returned unchanged. */
