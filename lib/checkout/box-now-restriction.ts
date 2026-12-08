@@ -53,6 +53,25 @@ export function applyBoxNowRestriction<M extends { wcMethodId: string }>(methods
   return methods.map(method => isBoxNowMethod(method) ? { ...method, blockedBy: blockingItems } : method)
 }
 
+/** Rate id of the stand-in below. It is never a WooCommerce rate, so it can't
+ *  be chosen even by a forged request (checkout only accepts quoted rates and
+ *  refuses blocked ones). */
+export const BOX_NOW_UNAVAILABLE_ID = 'meister:box-now-unavailable'
+
+/** When items don't fit a locker, the BOX NOW plugin can leave its rate out
+ *  altogether (it checks the boxed sizes too). Customers in Greece should still
+ *  see BOX NOW, greyed out, with the items to blame, so it is added back as a
+ *  disabled stand-in. BOX NOW only serves Greece, so nothing is added elsewhere. */
+export function withUnavailableBoxNow<M extends { wcMethodId: string }>(
+  methods: (M & { blockedBy?: string[] })[],
+  blockingItems: string[],
+  country: string,
+  standIn: () => M,
+): (M & { blockedBy?: string[] })[] {
+  if (!blockingItems.length || country !== 'GR' || methods.some(isBoxNowMethod)) return methods
+  return [...methods, { ...standIn(), blockedBy: blockingItems }]
+}
+
 export function isMethodSelectable(method: { blockedBy?: string[] }): boolean {
   return !method.blockedBy?.length
 }

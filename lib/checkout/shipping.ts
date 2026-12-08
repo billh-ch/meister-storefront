@@ -2,7 +2,8 @@ import type { ResolvedCart } from '@/lib/cart/resolve'
 import { getShippingMethods } from '@/lib/woocommerce'
 import { ShippingRateError } from '@/lib/woocommerce/queries/get-shipping-rates'
 import type { ShippingAddressInput } from '@/lib/address/schema'
-import { applyBoxNowRestriction, boxNowBlockingItems } from './box-now-restriction'
+import { applyBoxNowRestriction, boxNowBlockingItems, withUnavailableBoxNow, BOX_NOW_UNAVAILABLE_ID } from './box-now-restriction'
+import { BOX_NOW_METHOD_ID } from './box-now'
 import { checkoutCartSignature, checkoutCartIssues, type ShippingQuote } from './model'
 
 export async function quoteResolvedCart(cart: ResolvedCart, address: ShippingAddressInput): Promise<ShippingQuote> {
@@ -15,7 +16,11 @@ export async function quoteResolvedCart(cart: ResolvedCart, address: ShippingAdd
       productId: line.resolvedVariationId ?? line.productId,
       quantity: line.quantity, attributes: line.attributes,
     })), address)
-    return { status: 'ready', methods: applyBoxNowRestriction(methods, boxNowBlockingItems(cart.lines)), cartSignature: checkoutCartSignature(cart.lines) }
+    const blocking = boxNowBlockingItems(cart.lines)
+    const shown = withUnavailableBoxNow(applyBoxNowRestriction(methods, blocking), blocking, address.country, () => ({
+      id: BOX_NOW_UNAVAILABLE_ID, wcMethodId: BOX_NOW_METHOD_ID, title: 'BOX NOW', cost: 0, netCost: 0, isPickup: false,
+    }))
+    return { status: 'ready', methods: shown, cartSignature: checkoutCartSignature(cart.lines) }
   } catch (error) {
     // Keep diagnostics useful without logging addresses, session tokens, or
     // raw plugin responses. Upstream rejects a cart line separately from an

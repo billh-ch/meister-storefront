@@ -1,7 +1,7 @@
 import './helpers/typescript-imports.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-const { blocksBoxNow, boxNowBlockingItems, applyBoxNowRestriction, isMethodSelectable } = await import('../lib/checkout/box-now-restriction.ts')
+const { blocksBoxNow, boxNowBlockingItems, applyBoxNowRestriction, isMethodSelectable, withUnavailableBoxNow } = await import('../lib/checkout/box-now-restriction.ts')
 const { mapProductDetail } = await import('../lib/woocommerce/mappers/map-product-detail.ts')
 
 test('the no-box-now shipping class blocks BOX NOW; a variation follows its parent unless it has its own class', () => {
@@ -59,4 +59,17 @@ test('product and variation BOX NOW flags follow boxed dimensions (variation fal
   const detail = mapProductDetail(wc, [variation(10, { length: '', width: '', height: '' }), variation(11, { length: '40', width: '30', height: '5' })])
   assert.equal(detail.noBoxNow, true, 'parent box too long')
   assert.deepEqual(detail.variants.map(v => v.noBoxNow), [true, false], 'own dimensions win; empty ones inherit')
+})
+
+test('BOX NOW left out by WooCommerce is shown disabled in Greece when items block it', () => {
+  const courier = { id: 'c', wcMethodId: 'meister_courier' }
+  const standIn = () => ({ id: 'meister:box-now-unavailable', wcMethodId: 'box_now_delivery' })
+  const shown = withUnavailableBoxNow([courier], ['Long fins'], 'GR', standIn)
+  assert.equal(shown.length, 2)
+  assert.deepEqual(shown[1].blockedBy, ['Long fins'])
+  assert.equal(isMethodSelectable(shown[1]), false)
+  assert.deepEqual(withUnavailableBoxNow([courier], ['Long fins'], 'CY', standIn), [courier], 'BOX NOW only serves Greece')
+  assert.deepEqual(withUnavailableBoxNow([courier], [], 'GR', standIn), [courier], 'nothing blocks it: WooCommerce decides')
+  const quoted = applyBoxNowRestriction([courier, { id: 'b', wcMethodId: 'box_now_delivery' }], ['Long fins'])
+  assert.equal(withUnavailableBoxNow(quoted, ['Long fins'], 'GR', standIn).length, 2, 'a quoted BOX NOW rate is not duplicated')
 })

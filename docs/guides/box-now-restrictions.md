@@ -24,6 +24,7 @@ The slug must be exactly `no-box-now`. The display name can be anything.
 
 ## Notes
 
+- The BOX NOW plugin itself may leave its rate out when an item is too large. For a Greek address the storefront then still lists BOX NOW, greyed out with the items named, instead of it silently disappearing (`withUnavailableBoxNow`). That stand-in shows no price and can't be chosen.
 - A product with no dimensions and no `no-box-now` class can still be sent with BOX NOW. WooCommerce → Meister Shipping lists products missing dimensions.
 - It applies to the WooCommerce the storefront reads. When the storefront moves to another backend (back to the Pi, or managed hosting), recreate the class and mark the products there too.
 - Changes show on the product page within about 30 seconds (or right away via the product webhook). Checkout always reads products fresh.

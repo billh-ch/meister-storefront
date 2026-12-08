@@ -63,9 +63,11 @@ export default function DeliveryMethods({ methods, selectedId, onSelect }: Deliv
               <span className="text-[10px] tracking-wide text-[#999999] uppercase">{t("Pickup")}</span>
             )}
           </span>
-          <span className="whitespace-nowrap text-[#CCCCCC]">
-            {method.cost === 0 ? t("FREE") : formatPrice(method.cost)}
-          </span>
+          {!blocked && (
+            <span className="whitespace-nowrap text-[#CCCCCC]">
+              {method.cost === 0 ? t("FREE") : formatPrice(method.cost)}
+            </span>
+          )}
         </label>
         {blocked && (
           <p id={noteId} className="text-xs leading-relaxed text-[#CCCCCC]" style={{ fontFamily: MONO }} data-box-now-blocked>
