@@ -1,5 +1,6 @@
 import type { ResolvedCartLine } from '@/lib/cart/resolve'
 import { formatVariationLabel } from '@/lib/cart/variation-label'
+import { translateOption } from '@/lib/i18n/options'
 import { encodeAddonRefs, toCents } from '@/lib/addons/contract'
 import { formatPrice } from '@/lib/mock-data'
 
@@ -74,9 +75,9 @@ export function addonSummary(line: Pick<ResolvedCartLine, 'chosenAddons'>): stri
  * browser sent. Add-ons are named in the description so the last screen
  * before payment and the receipt match our own checkout summary.
  */
-export function stripeProductLineItems(lines: ResolvedCartLine[], t: (source: string) => string): StripeLineItem[] {
+export function stripeProductLineItems(lines: ResolvedCartLine[], t: (source: string) => string, locale = 'en'): StripeLineItem[] {
   return lines.map((line) => {
-    const variation = formatVariationLabel(line.attributes, ', ', t)
+    const variation = formatVariationLabel(line.attributes, ', ', name => translateOption(locale, name), value => translateOption(locale, value))
     const addons = addonSummary(line)
     return {
       price_data: {

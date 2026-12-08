@@ -1,5 +1,10 @@
 'use client'
 import { useTranslation, useLocale } from '@/components/i18n/locale-provider'
+import { translateOption, translateOptionList } from '@/lib/i18n/options'
+
+/** Rows built from product options (WooCommerce attributes), as opposed to fixed rows like price or SKU. */
+const FIXED_ROWS = new Set(['price', 'brand', 'availability', 'sku', 'weight', 'dimensions'])
+const isOptionRow = (key: string) => !FIXED_ROWS.has(key)
 
 import Image from 'next/image'
 import Link from '@/components/i18n/localized-link'
@@ -57,8 +62,8 @@ export default function ComparisonContent() {
             </th>)}
           </tr></thead>
           <tbody>{rows.map(row => <tr key={row.key} data-different={highlight && row.different ? 'true' : undefined} className={highlight && row.different ? 'bg-[#FFD700]/10' : ''}>
-            <th scope="row" className={`sticky left-0 z-10 break-words border-r border-b border-[#444444] p-3 text-left ${highlight && row.different ? 'bg-[#38301A] text-[#FFD700]' : 'bg-[#1B1B18]'}`}>{row.key === 'weight' ? t('Weight ({unit})', { unit: catalog.units.weight ?? '' }) : row.key === 'dimensions' ? t('Shipping dimensions ({unit})', { unit: catalog.units.dimensions ?? '' }) : t(row.label)}</th>
-            {row.values.map((value, index) => <td key={products[index].id} className="break-words border-r border-b border-[#444444] p-3 align-top text-[#CCCCCC] last:border-r-0">{row.key === 'availability' || value === 'Not specified' ? t(value) : row.key === 'price' && value.startsWith('From ') ? t('From ') + value.slice(5) : value}</td>)}
+            <th scope="row" className={`sticky left-0 z-10 break-words border-r border-b border-[#444444] p-3 text-left ${highlight && row.different ? 'bg-[#38301A] text-[#FFD700]' : 'bg-[#1B1B18]'}`}>{row.key === 'weight' ? t('Weight ({unit})', { unit: catalog.units.weight ?? '' }) : row.key === 'dimensions' ? t('Shipping dimensions ({unit})', { unit: catalog.units.dimensions ?? '' }) : isOptionRow(row.key) ? translateOption(locale, row.label) : t(row.label)}</th>
+            {row.values.map((value, index) => <td key={products[index].id} className="break-words border-r border-b border-[#444444] p-3 align-top text-[#CCCCCC] last:border-r-0">{row.key === 'availability' || value === 'Not specified' ? t(value) : row.key === 'price' && value.startsWith('From ') ? t('From ') + value.slice(5) : isOptionRow(row.key) ? translateOptionList(locale, value) : value}</td>)}
           </tr>)}</tbody>
         </table>
       </div>}

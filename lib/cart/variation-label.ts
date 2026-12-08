@@ -11,8 +11,9 @@ export function formatVariationLabel(
   attributes: Record<string, string>,
   separator = ' · ',
   displayName: (name: string) => string = name => name,
+  displayValue: (value: string) => string = value => value,
 ): string {
   return Object.entries(attributes)
-    .map(([name, value]) => `${displayName(name)}: ${value}`)
+    .map(([name, value]) => `${displayName(name)}: ${displayValue(value)}`)
     .join(separator)
 }

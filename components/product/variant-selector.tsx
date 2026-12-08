@@ -1,5 +1,6 @@
 'use client'
-import { useTranslation } from '@/components/i18n/locale-provider'
+import { useLocale, useTranslation } from '@/components/i18n/locale-provider'
+import { translateOption } from '@/lib/i18n/options'
 
 import { useId } from 'react'
 import type { ProductAttribute } from '@/lib/mock-data'
@@ -44,6 +45,7 @@ export default function VariantSelector({
   missing,
 }: VariantSelectorProps) {
   const t = useTranslation()
+  const locale = useLocale()
 
   const baseId = useId()
 
@@ -82,7 +84,7 @@ export default function VariantSelector({
                   }}
                 >
                   <option value="" disabled>
-                    {t('Choose {attribute}…', { attribute: t(attribute.name) })}
+                    {t('Choose {attribute}…', { attribute: translateOption(locale, attribute.name) })}
                   </option>
                   {attribute.values.map((value) => (
                     <option
@@ -92,7 +94,7 @@ export default function VariantSelector({
                       // list with system colours, not the select's own.
                       style={{ backgroundColor: '#1B1B18', color: '#FFFFFF' }}
                     >
-                      {value}
+                      {translateOption(locale, value)}
                     </option>
                   ))}
                 </select>
@@ -163,7 +165,7 @@ export default function VariantSelector({
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
                     )}
-                    {value}
+                    {translateOption(locale, value)}
                   </button>
                 )
               })}
@@ -183,13 +185,14 @@ interface AxisLabelProps {
 
 function AxisLabel({ attribute, chosen, isMissing }: AxisLabelProps) {
   const t = useTranslation()
+  const locale = useLocale()
 
   return (
     <span
       className="flex flex-wrap items-baseline gap-2 text-xs font-bold tracking-wide text-white uppercase"
       style={{ fontFamily: MONO }}
     >
-      <span>{t(attribute.name)}</span>
+      <span>{translateOption(locale, attribute.name)}</span>
       {chosen ? (
         <span className="font-normal normal-case text-[#CCCCCC]">{chosen}</span>
       ) : (

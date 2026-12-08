@@ -1,5 +1,6 @@
 'use client'
-import { useTranslation } from '@/components/i18n/locale-provider'
+import { useTranslation, useLocale } from '@/components/i18n/locale-provider'
+import { translateOption } from '@/lib/i18n/options'
 import type { ResolvedCartLine } from '@/lib/cart/resolve'
 import { cartLineKey } from '@/lib/cart/line-key'
 import { formatVariationLabel } from '@/lib/cart/variation-label'
@@ -27,6 +28,7 @@ interface OrderSummaryProps {
  *  state and passes the resolved cost down as a prop each render. */
 export default function OrderSummary({ lines, subtotal, shippingCost, discount = 0, couponCode }: OrderSummaryProps) {
   const t = useTranslation()
+  const locale = useLocale()
 
   const total = subtotal - discount + (shippingCost ?? 0)
 
@@ -44,7 +46,7 @@ export default function OrderSummary({ lines, subtotal, shippingCost, discount =
                 {line.quantity} × {line.name}
               </span>
               {Object.keys(line.attributes).length > 0 && (
-                <span className="mt-0.5 text-[#999999]">{formatVariationLabel(line.attributes, ' · ', t)}</span>
+                <span className="mt-0.5 text-[#999999]">{formatVariationLabel(line.attributes, ' · ', name => translateOption(locale, name), value => translateOption(locale, value))}</span>
               )}
               <AddonLines addons={line.chosenAddons} className="mt-0.5 text-[#999999]" />
             </span>

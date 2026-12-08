@@ -1,3 +1,4 @@
+import { translateOption } from '@/lib/i18n/options'
 import { resolveImageUrl } from '@/lib/woocommerce/mappers/resolve-image-url'
 
 /** The part of a WooCommerce REST v3 order payload the emails read. Every
@@ -39,14 +40,15 @@ const cents = (value: string | number | undefined) => {
 }
 
 /** Gross (VAT-inclusive) figures in cents, the way the shop's prices are shown. */
-export function orderTotals(order: EmailOrder) {
+/** `locale` translates option names and values for customer emails; the shop's own emails stay English. */
+export function orderTotals(order: EmailOrder, locale = 'en') {
   const lines = (order.line_items ?? []).map(item => ({
     name: item.name || 'Item',
     quantity: Math.max(1, Number(item.quantity) || 1),
     gross: cents(item.subtotal) + cents(item.subtotal_tax),
     options: (item.meta_data ?? [])
       .filter(meta => !String(meta.key).startsWith('_') && (typeof (meta.display_value ?? meta.value) === 'string' || typeof (meta.display_value ?? meta.value) === 'number'))
-      .map(meta => `${stripTags(String(meta.display_key ?? meta.key))}: ${stripTags(String(meta.display_value ?? meta.value))}`),
+      .map(meta => `${translateOption(locale, stripTags(String(meta.display_key ?? meta.key)))}: ${translateOption(locale, stripTags(String(meta.display_value ?? meta.value)))}`),
   }))
   const itemsCents = lines.reduce((sum, line) => sum + line.gross, 0)
   return {
